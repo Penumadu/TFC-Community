@@ -266,7 +266,7 @@ export default function DirectoryClient() {
               <button
                 type="button"
                 onClick={() => setFiltersOpen((v) => !v)}
-                className="w-10 h-10 rounded-full bg-[#141524] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-violet-400/50 transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#252C4B] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-violet-400/50 transition-colors cursor-pointer"
                 aria-label="Toggle filters"
                 title="Toggle filters"
               >
@@ -348,7 +348,7 @@ export default function DirectoryClient() {
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-white/[0.07]">
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-white/[0.11]">
                 <div className="flex flex-wrap gap-5 items-center">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
@@ -477,7 +477,7 @@ export default function DirectoryClient() {
                 className="h-10 rounded-xl bg-gradient-to-r from-[#EC4899] via-[#A855F7] to-[#6366F1] shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all"
                 style={{ width: `${Math.max(analytics.teluguPct, 20)}%` }}
               />
-              <div className="h-10 flex-1 rounded-xl bg-striped-track border border-white/[0.07]" />
+              <div className="h-10 flex-1 rounded-xl bg-striped-track border border-white/[0.11]" />
             </div>
 
             <div className="flex items-end justify-between">
@@ -630,11 +630,11 @@ function TradespersonCard({
           {/* Centered Gradient-Ring Avatar (Mockup Signature) */}
           <div className="relative mb-3.5">
             <div className={`w-16 h-16 rounded-full p-[3px] ${ringClass} group-hover:scale-105 transition-transform`}>
-              <div className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center text-white font-heading font-bold text-xl">
+              <div className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-white font-heading font-bold text-xl">
                 {displayTitle[0]?.toUpperCase() || 'T'}
               </div>
             </div>
-            <span className="absolute bottom-0.5 right-0.5 p-0.5 rounded-full bg-[#121321]">
+            <span className="absolute bottom-0.5 right-0.5 p-0.5 rounded-full bg-[#212742]">
               <StatusDot status={profile.availability} />
             </span>
           </div>
@@ -670,7 +670,7 @@ function TradespersonCard({
           )}
 
           {/* 3-Column Bottom Meta Row (Mockup Signature) */}
-          <div className="grid grid-cols-3 gap-2 w-full mt-auto pt-3.5 border-t border-white/[0.07] text-center">
+          <div className="grid grid-cols-3 gap-2 w-full mt-auto pt-3.5 border-t border-white/[0.11] text-center">
             <div>
               <div className="text-[10px] uppercase tracking-wider text-slate-500">Town</div>
               <div className="text-xs font-semibold text-slate-200 truncate mt-0.5">
@@ -723,7 +723,7 @@ export function ProTipCard({ tip, locale }: { tip: ProTip; locale: string }) {
           ▼
         </span>
       </summary>
-      <div className="px-4 pb-4 pt-2 text-sm text-slate-300 whitespace-pre-line leading-relaxed border-t border-white/[0.08]">
+      <div className="px-4 pb-4 pt-2 text-sm text-slate-300 whitespace-pre-line leading-relaxed border-t border-white/[0.13]">
         {body}
       </div>
     </details>

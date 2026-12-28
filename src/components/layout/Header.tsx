@@ -92,8 +92,8 @@ export default function Header({
       className={clsx(
         'sticky top-0 z-50 safe-top transition-all duration-300',
         scrolled
-          ? 'bg-[#080811]/92 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.5)]'
-          : 'bg-[#07070D]/80 backdrop-blur-md border-b border-white/[0.06]'
+          ? 'bg-[#181D34]/92 backdrop-blur-xl border-b border-white/[0.13] shadow-[0_8px_30px_rgba(0,0,0,0.5)]'
+          : 'bg-[#161A2E]/80 backdrop-blur-md border-b border-white/[0.1]'
       )}
       role="banner"
     >
@@ -125,7 +125,7 @@ export default function Header({
 
           {/* Centered Dark Pill Navigation Bar (Mockup Signature) */}
           <nav
-            className="hidden md:flex items-center gap-1 bg-[#121321]/90 border border-white/[0.07] rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            className="hidden md:flex items-center gap-1 bg-[#212742]/90 border border-white/[0.11] rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
             role="navigation"
             aria-label="Main navigation"
           >
@@ -162,7 +162,7 @@ export default function Header({
                 'flex items-center justify-center gap-1 h-9 px-3 rounded-full border text-xs font-bold cursor-pointer transition-all duration-200',
                 locale === 'te'
                   ? 'bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white border-violet-400/60 shadow-glow'
-                  : 'bg-[#141524] text-slate-200 border-white/10 hover:border-violet-400/50 hover:text-white',
+                  : 'bg-[#252C4B] text-slate-200 border-white/10 hover:border-violet-400/50 hover:text-white',
                 langLoading && 'opacity-60 cursor-wait'
               )}
               aria-label={locale === 'en' ? 'Switch to Telugu' : 'తెలుగు నుండి English కి మారండి'}
@@ -175,7 +175,7 @@ export default function Header({
             {/* Emergency Lightning Pill */}
             <Link
               href="/directory?emergency=true"
-              className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-[#141524] text-fuchsia-300 border border-fuchsia-500/35 text-xs font-semibold hover:bg-fuchsia-500/20 hover:text-white transition-all shadow-[0_0_16px_rgba(232,121,249,0.18)]"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-[#252C4B] text-fuchsia-300 border border-fuchsia-500/35 text-xs font-semibold hover:bg-fuchsia-500/20 hover:text-white transition-all shadow-[0_0_16px_rgba(232,121,249,0.18)]"
               aria-label="Emergency help — find available tradespeople now"
               title={t('nav.emergency')}
             >
@@ -188,7 +188,7 @@ export default function Header({
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#141524] text-amber-300 border border-amber-400/35 hover:bg-amber-400/20 transition-colors"
+                    className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#252C4B] text-amber-300 border border-amber-400/35 hover:bg-amber-400/20 transition-colors"
                     title={t('nav.admin')}
                     aria-label={t('nav.admin')}
                   >
@@ -199,11 +199,11 @@ export default function Header({
                 {/* Glowing Ring Avatar Link to Profile */}
                 <Link
                   href="/profile"
-                  className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#141524] border border-white/10 hover:border-violet-400/50 transition-all"
+                  className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#252C4B] border border-white/10 hover:border-violet-400/50 transition-all"
                   title={userDisplayName || t('nav.profile')}
                 >
                   <span className="w-7 h-7 rounded-full p-[2px] ring-gradient-violet inline-flex items-center justify-center">
-                    <span className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center text-xs font-bold text-white">
+                    <span className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-xs font-bold text-white">
                       {avatarInitial}
                     </span>
                   </span>
@@ -216,7 +216,7 @@ export default function Header({
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#141524] border border-white/10 text-slate-300 hover:border-red-400/50 hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#252C4B] border border-white/10 text-slate-300 hover:border-red-400/50 hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer disabled:opacity-50"
                   title={t('nav.logout')}
                   aria-label={t('nav.logout')}
                 >
@@ -237,7 +237,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="md:hidden p-2 rounded-full bg-[#141524] border border-white/10 text-slate-300 hover:text-white transition-colors"
+              className="md:hidden p-2 rounded-full bg-[#252C4B] border border-white/10 text-slate-300 hover:text-white transition-colors"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
@@ -254,11 +254,11 @@ export default function Header({
         role="navigation"
         aria-label="Mobile navigation"
         className={clsx(
-          'md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-white/[0.06]',
+          'md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-white/[0.1]',
           mobileOpen ? 'max-h-[34rem] opacity-100' : 'max-h-0 opacity-0'
         )}
       >
-        <div className="px-4 py-3 space-y-1 bg-[#0C0D18] safe-bottom">
+        <div className="px-4 py-3 space-y-1 bg-[#1C223B] safe-bottom">
           {navItems.map(({ key, labelFallback, href, icon: Icon, exact }) => {
             const active = exact
               ? pathname === href
@@ -291,7 +291,7 @@ export default function Header({
             {t('nav.emergency')}
           </Link>
 
-          <div className="pt-2 mt-2 border-t border-white/[0.08] space-y-1">
+          <div className="pt-2 mt-2 border-t border-white/[0.13] space-y-1">
             {isAuthenticated ? (
               <>
                 <Link

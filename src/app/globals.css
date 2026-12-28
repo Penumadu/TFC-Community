@@ -17,17 +17,17 @@
   --color-secondary-50:      rgba(168, 85, 247, 0.12);
   --color-secondary-100:     rgba(168, 85, 247, 0.22);
 
-  /* Dark Obsidian Surfaces */
-  --color-bg:                #07070D;
-  --color-bg-warm:           #0B0C16;
-  --color-surface:           #121321;
-  --color-surface-muted:     #191B2D;
+  /* Twilight Indigo-Slate Surfaces (lighter & airier dark glass) */
+  --color-bg:                #161A2E;
+  --color-bg-warm:           #1C2138;
+  --color-surface:           #212742;
+  --color-surface-muted:     #2A3152;
 
   /* Crisp Dark-Mode Typography */
   --color-text:              #F8FAFC;
-  --color-text-muted:        #94A3B8;
+  --color-text-muted:        #B6C2DA;
   --color-text-inverse:      #FFFFFF;
-  --color-text-accent:       #C084FC;
+  --color-text-accent:       #C4B5FD;
 
   /* Feedback (dark-mode luminous) */
   --color-success:           #34D399;
@@ -56,9 +56,9 @@
   --radius-card: 22px;
 
   /* Shadows & Glows */
-  --shadow-card:      0 8px 32px rgba(0, 0, 0, 0.45);
-  --shadow-elevated:  0 16px 48px rgba(0, 0, 0, 0.65);
-  --shadow-glow:      0 0 26px rgba(139, 92, 246, 0.45);
+  --shadow-card:      0 8px 28px rgba(8, 10, 24, 0.35);
+  --shadow-elevated:  0 14px 40px rgba(8, 10, 24, 0.5);
+  --shadow-glow:      0 0 26px rgba(139, 92, 246, 0.42);
   --shadow-glow-teal: 0 0 24px rgba(168, 85, 247, 0.35);
 
   /* Animations */
@@ -110,8 +110,9 @@
     min-height: 100dvh;
     background-color: var(--color-bg);
     background-image:
-      radial-gradient(ellipse 65% 45% at 50% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
-      radial-gradient(ellipse 40% 35% at 92% 88%, rgba(168, 85, 247, 0.12), transparent 65%);
+      radial-gradient(ellipse 75% 50% at 50% -10%, rgba(139, 92, 246, 0.24), transparent 62%),
+      radial-gradient(ellipse 45% 40% at 90% 85%, rgba(168, 85, 247, 0.18), transparent 65%),
+      radial-gradient(ellipse 40% 35% at 10% 70%, rgba(99, 102, 241, 0.14), transparent 60%);
     background-attachment: fixed;
   }
 
@@ -142,7 +143,7 @@
   }
 
   option {
-    background-color: #131424;
+    background-color: #212742;
     color: #F8FAFC;
   }
 }
@@ -150,17 +151,17 @@
 /* ─── Component Classes ───────────────────────────────────────────────────── */
 @layer components {
   .card {
-    background: linear-gradient(155deg, rgba(23, 24, 41, 0.92) 0%, rgba(13, 14, 24, 0.96) 100%);
+    background: linear-gradient(155deg, rgba(40, 46, 76, 0.9) 0%, rgba(28, 33, 58, 0.95) 100%);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     overflow: hidden;
   }
   .card-elevated {
-    background: linear-gradient(155deg, rgba(28, 29, 50, 0.94) 0%, rgba(14, 15, 27, 0.98) 100%);
+    background: linear-gradient(155deg, rgba(46, 53, 88, 0.94) 0%, rgba(31, 37, 65, 0.97) 100%);
     border-radius: 24px;
     box-shadow: var(--shadow-elevated);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
   }
 
   /* Pill Buttons matching midnight-violet design system */
@@ -233,25 +234,25 @@
   }
   .btn-outline:active { transform: scale(0.98); }
 
-  /* Dark Glass Input */
+  /* Soft Twilight Glass Input */
   .input {
     width: 100%;
     padding: 0.7rem 1rem;
     font-size: 15px;
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    background-color: rgba(14, 15, 26, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(25, 30, 52, 0.88);
     color: #F8FAFC;
     transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     outline: none;
   }
-  .input::placeholder { color: #64748B; }
+  .input::placeholder { color: #94A3B8; }
   .input:focus {
-    border-color: rgba(139, 92, 246, 0.75);
-    background-color: rgba(18, 19, 34, 0.95);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    border-color: rgba(167, 139, 250, 0.85);
+    background-color: rgba(33, 39, 68, 0.96);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24);
   }
-  .input:disabled { opacity: 0.5; background-color: rgba(255, 255, 255, 0.04); }
+  .input:disabled { opacity: 0.55; background-color: rgba(255, 255, 255, 0.06); }
 
   /* Section helpers */
   .section-title {
@@ -270,37 +271,37 @@
   /* Gradient backgrounds */
   .bg-gradient-hero {
     background:
-      radial-gradient(ellipse 70% 60% at 75% 15%, rgba(168, 85, 247, 0.32), transparent 60%),
-      radial-gradient(ellipse 60% 55% at 15% 85%, rgba(99, 102, 241, 0.22), transparent 60%),
-      linear-gradient(160deg, #0D0D1A 0%, #07070D 100%);
+      radial-gradient(ellipse 70% 60% at 75% 15%, rgba(168, 85, 247, 0.34), transparent 62%),
+      radial-gradient(ellipse 60% 55% at 15% 85%, rgba(99, 102, 241, 0.26), transparent 60%),
+      linear-gradient(160deg, #222746 0%, #161A2E 100%);
   }
   .bg-gradient-teal {
-    background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 60%, #4C1D95 100%);
+    background: linear-gradient(135deg, #9F7AEA 0%, #7C3AED 60%, #5B21B6 100%);
   }
   .bg-gradient-brand {
     background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 55%, #6366F1 100%);
   }
   .bg-gradient-warm {
-    background: linear-gradient(180deg, #090A13 0%, #0E0F1D 100%);
+    background: linear-gradient(180deg, #181C32 0%, #1E2440 100%);
   }
   .bg-gradient-card {
-    background: linear-gradient(155deg, rgba(24, 25, 44, 0.92) 0%, rgba(13, 14, 24, 0.96) 100%);
+    background: linear-gradient(155deg, rgba(40, 46, 76, 0.88) 0%, rgba(28, 33, 58, 0.94) 100%);
   }
   .bg-gradient-assistant {
     background:
-      radial-gradient(circle at 22% 18%, rgba(232, 121, 249, 0.45), transparent 50%),
-      radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.45), transparent 55%),
-      linear-gradient(135deg, #7C3AED 0%, #5B21B6 52%, #2E1065 100%);
+      radial-gradient(circle at 22% 18%, rgba(240, 171, 252, 0.45), transparent 52%),
+      radial-gradient(circle at 82% 82%, rgba(129, 140, 248, 0.45), transparent 55%),
+      linear-gradient(135deg, #8B5CF6 0%, #6D28D9 52%, #4338CA 100%);
   }
 
   /* Hatched / striped inactive progress bar track */
   .bg-striped-track {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(255, 255, 255, 0.08),
-      rgba(255, 255, 255, 0.08) 6px,
-      rgba(255, 255, 255, 0.02) 6px,
-      rgba(255, 255, 255, 0.02) 12px
+      rgba(255, 255, 255, 0.13),
+      rgba(255, 255, 255, 0.13) 6px,
+      rgba(255, 255, 255, 0.04) 6px,
+      rgba(255, 255, 255, 0.04) 12px
     );
   }
 
@@ -346,7 +347,7 @@
 
 /* ─── Custom Scrollbar ────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #07070D; }
+::-webkit-scrollbar-track { background: #161A2E; }
 ::-webkit-scrollbar-thumb {
   background: rgba(139, 92, 246, 0.35);
   border-radius: 3px;

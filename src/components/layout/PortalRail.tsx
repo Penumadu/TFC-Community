@@ -30,7 +30,7 @@ export default function PortalRail({ isAdmin: isAdminProp = false }: { isAdmin?:
 
   return (
     <aside
-      className="hidden lg:flex w-[72px] flex-shrink-0 flex-col items-center justify-between py-6 border-r border-white/[0.06] bg-[#090A14]/70"
+      className="hidden lg:flex w-[72px] flex-shrink-0 flex-col items-center justify-between py-6 border-r border-white/[0.1] bg-[#1A1F38]/70"
       aria-label="Quick navigation rail"
     >
       <div className="flex flex-col items-center gap-3">
@@ -48,7 +48,7 @@ export default function PortalRail({ isAdmin: isAdminProp = false }: { isAdmin?:
                 'w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 border',
                 active
                   ? 'bg-violet-500/20 border-violet-400/60 shadow-[0_0_18px_rgba(139,92,246,0.35)] scale-105'
-                  : 'bg-[#131424] border-white/[0.07] hover:border-violet-400/40 hover:bg-[#1A1C30]'
+                  : 'bg-[#242B49] border-white/[0.11] hover:border-violet-400/40 hover:bg-[#2E365A]'
               )}
             >
               <Icon className={clsx('w-5 h-5', active ? 'text-white' : color)} aria-hidden="true" />
@@ -65,7 +65,7 @@ export default function PortalRail({ isAdmin: isAdminProp = false }: { isAdmin?:
               'w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 border',
               pathname?.startsWith('/admin')
                 ? 'bg-amber-400/20 border-amber-400/60 shadow-[0_0_16px_rgba(251,191,36,0.3)]'
-                : 'bg-[#131424] border-white/[0.07] hover:border-amber-400/40'
+                : 'bg-[#242B49] border-white/[0.11] hover:border-amber-400/40'
             )}
           >
             <ShieldAlert className="w-5 h-5 text-amber-300" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function PortalRail({ isAdmin: isAdminProp = false }: { isAdmin?:
           aria-label="My Profile"
           className="w-10 h-10 rounded-full p-[2px] ring-gradient-violet inline-flex items-center justify-center hover:scale-105 transition-transform"
         >
-          <span className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center text-sm font-bold text-white">
+          <span className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-sm font-bold text-white">
             {initial}
           </span>
         </Link>
@@ -88,7 +88,7 @@ export default function PortalRail({ isAdmin: isAdminProp = false }: { isAdmin?:
           href="/profile#trust"
           title="Circle of Trust"
           aria-label="Circle of Trust"
-          className="w-10 h-10 rounded-full bg-[#131424] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-emerald-300 hover:border-emerald-400/40 transition-colors"
+          className="w-10 h-10 rounded-full bg-[#242B49] border border-white/[0.13] flex items-center justify-center text-slate-300 hover:text-emerald-300 hover:border-emerald-400/40 transition-colors"
         >
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
         </Link>

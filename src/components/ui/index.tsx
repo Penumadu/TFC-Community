@@ -141,7 +141,7 @@ export function Card({
       id={id}
       onClick={onClick}
       className={clsx(
-        'bg-gradient-card rounded-card border border-white/[0.08] overflow-hidden backdrop-blur-md',
+        'bg-gradient-card rounded-card border border-white/[0.13] overflow-hidden backdrop-blur-md',
         elevated ? 'shadow-elevated border-white/[0.12]' : 'shadow-card',
         hover &&
           'transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/45 hover:shadow-[0_12px_36px_rgba(139,92,246,0.18)] cursor-pointer',

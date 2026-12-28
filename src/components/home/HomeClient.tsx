@@ -73,7 +73,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
       <main id="main-content">
         {/* HERO */}
         <section
-          className="relative overflow-hidden bg-gradient-hero border-b border-white/[0.06]"
+          className="relative overflow-hidden bg-gradient-hero border-b border-white/[0.1]"
           aria-labelledby="hero-heading"
         >
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -245,7 +245,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
                 <Link key={mod.href} href={mod.href} className="group block">
                   <Card hover className="h-full p-6 flex flex-col items-center text-center" as="article">
                     <div className={`w-16 h-16 rounded-full p-[2.5px] ${mod.ringClass} mb-4 group-hover:scale-105 transition-transform`}>
-                      <div className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center">
+                      <div className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center">
                         <mod.icon className="w-7 h-7 text-white" aria-hidden="true" />
                       </div>
                     </div>
@@ -255,7 +255,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
                     <p className="text-slate-400 text-sm leading-relaxed mb-5">
                       {mod.description}
                     </p>
-                    <div className="flex flex-wrap justify-center gap-1.5 mt-auto pt-4 border-t border-white/[0.07] w-full">
+                    <div className="flex flex-wrap justify-center gap-1.5 mt-auto pt-4 border-t border-white/[0.11] w-full">
                       {mod.badges.map((badge) => (
                         <Badge key={badge.text} variant={badge.variant}>
                           {badge.text}
@@ -270,7 +270,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
         </section>
 
         {/* CIRCLE OF TRUST */}
-        <section className="py-16 md:py-20 border-t border-white/[0.06]" aria-labelledby="trust-heading">
+        <section className="py-16 md:py-20 border-t border-white/[0.1]" aria-labelledby="trust-heading">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-2 gap-10 items-center">
               <div>
@@ -338,7 +338,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
             </p>
             <Link
               href={isAuthenticated ? '/directory' : '/login'}
-              className="inline-flex items-center justify-center gap-2.5 h-12 px-8 text-base font-semibold rounded-full bg-white text-[#121321] hover:bg-violet-50 hover:text-[#121321] shadow-elevated transition-all active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-8 text-base font-semibold rounded-full bg-white text-[#212742] hover:bg-violet-50 hover:text-[#212742] shadow-elevated transition-all active:scale-[0.98]"
             >
               {isAuthenticated ? t('home.cta_button_auth') : t('home.cta_button')}
               <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -348,7 +348,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-white/[0.06] bg-[#07070D] text-slate-400 py-10" role="contentinfo">
+      <footer className="border-t border-white/[0.1] bg-[#161A2E] text-slate-400 py-10" role="contentinfo">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
             <div className="font-heading font-bold text-white text-base">

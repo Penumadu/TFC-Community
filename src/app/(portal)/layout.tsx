@@ -48,7 +48,7 @@ export default async function PortalLayout({
         </main>
       </div>
       <footer
-        className="border-t border-white/[0.06] bg-[#07070D]/90 text-slate-500 py-5 text-center text-xs"
+        className="border-t border-white/[0.1] bg-[#161A2E]/90 text-slate-500 py-5 text-center text-xs"
         role="contentinfo"
       >
         <span>TFC Community Portal — Halton Region &amp; GTA</span>

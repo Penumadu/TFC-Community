@@ -192,7 +192,7 @@ export default function VenuesClient() {
       )}
 
       {/* Filters */}
-      <div className="bg-surface rounded-xl border border-white/[0.08] shadow-card p-5 mb-8">
+      <div className="bg-surface rounded-xl border border-white/[0.13] shadow-card p-5 mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-secondary" aria-hidden="true" />
@@ -264,7 +264,7 @@ export default function VenuesClient() {
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-white/[0.08]">
+        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-white/[0.13]">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -350,7 +350,7 @@ function VenueCard({ venue: v }: { venue: Venue }) {
                 <MapPin className="w-10 h-10 text-white/60" />
               </div>
             )}
-            <div className="absolute top-3 left-3 bg-[#090A14]/85 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-violet-200 shadow-sm">
+            <div className="absolute top-3 left-3 bg-[#1A1F38]/85 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-violet-200 shadow-sm">
               {v.city}
             </div>
           </div>
@@ -377,7 +377,7 @@ function VenueCard({ venue: v }: { venue: Venue }) {
               <StarRating rating={v.avg_rating} reviewCount={v.total_reviews} size="sm" className="mb-4" />
             )}
 
-            <div className="mt-auto pt-4 border-t border-white/[0.08] flex items-center justify-between text-sm">
+            <div className="mt-auto pt-4 border-t border-white/[0.13] flex items-center justify-between text-sm">
               <div className="font-medium text-text">
                 {v.hourly_rate
                   ? `$${v.hourly_rate}/hr`
@@ -402,7 +402,7 @@ function VenueSkeletons() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading...">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="bg-surface rounded-card border border-white/[0.08] shadow-card overflow-hidden">
+        <div key={i} className="bg-surface rounded-card border border-white/[0.13] shadow-card overflow-hidden">
           <Skeleton className="w-full aspect-video rounded-none" />
           <div className="p-5">
             <Skeleton className="h-5 w-3/4 mb-2" />

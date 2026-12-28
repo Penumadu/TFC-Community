@@ -179,7 +179,7 @@ export default function ChildcareClient() {
       </div>
 
       {/* Filters */}
-      <div className="bg-surface rounded-xl border border-white/[0.08] shadow-card p-5 mb-8">
+      <div className="bg-surface rounded-xl border border-white/[0.13] shadow-card p-5 mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-secondary" aria-hidden="true" />
@@ -241,7 +241,7 @@ export default function ChildcareClient() {
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-white/[0.08]">
+        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-white/[0.13]">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" checked={vscOnly} onChange={(e) => setVscOnly(e.target.checked)} className="w-4 h-4 accent-success rounded" />
             <ShieldCheck className="w-3.5 h-3.5 text-success" aria-hidden="true" />
@@ -315,7 +315,7 @@ function ProviderCard({ provider: p }: { provider: ChildcareProviderWithProfile 
               className="w-14 h-14 rounded-full p-[2.5px] ring-gradient-emerald flex-shrink-0 shadow-sm"
               aria-hidden="true"
             >
-              <div className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center text-white font-heading font-bold text-xl">
+              <div className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-white font-heading font-bold text-xl">
                 {profile.display_name[0]?.toUpperCase() || 'C'}
               </div>
             </div>
@@ -350,7 +350,7 @@ function ProviderCard({ provider: p }: { provider: ChildcareProviderWithProfile 
             <p className="text-sm text-text-muted line-clamp-2 mb-4">{p.description}</p>
           )}
 
-          <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/[0.08] text-sm">
+          <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/[0.13] text-sm">
             <span className="text-text-muted truncate max-w-[55%]">
               {profile.location_label || profile.halton_town || 'Halton Region'}
             </span>
@@ -372,7 +372,7 @@ function ProviderSkeletons() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading...">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="bg-surface rounded-card border border-white/[0.08] p-5 shadow-card">
+        <div key={i} className="bg-surface rounded-card border border-white/[0.13] p-5 shadow-card">
           <div className="flex gap-4 mb-4">
             <Skeleton className="w-14 h-14 rounded-full flex-shrink-0" />
             <div className="flex-1 space-y-2 py-1">
