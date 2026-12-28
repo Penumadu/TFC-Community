@@ -1,13 +1,5 @@
-import {
-  getApps,
-  initializeApp,
-  applicationDefault,
-  cert,
-  type App,
-  type ServiceAccount,
-} from 'firebase-admin/app'
-import { getAuth, type Auth } from 'firebase-admin/auth'
-import { getFirestore, type Firestore } from 'firebase-admin/firestore'
+import type { App, ServiceAccount } from 'firebase-admin/app'
+import type { Firestore } from 'firebase-admin/firestore'
 
 function parseServiceAccount(): ServiceAccount | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
@@ -27,7 +19,7 @@ function parseServiceAccount(): ServiceAccount | null {
 
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL
   const privateKey = process.env.FIREBASE_PRIVATE_KEY
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID
+  const projectId = getFirebaseProjectId()
   if (clientEmail && privateKey && projectId) {
     return {
       projectId,
@@ -39,6 +31,10 @@ function parseServiceAccount(): ServiceAccount | null {
   return null
 }
 
+export function getFirebaseProjectId(): string | null {
+  return process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || null
+}
+
 export function hasAdminCredentials(): boolean {
   return Boolean(
     process.env.FIREBASE_SERVICE_ACCOUNT_KEY ||
@@ -48,41 +44,37 @@ export function hasAdminCredentials(): boolean {
 }
 
 export function hasFirebaseProjectId(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID)
+  return Boolean(getFirebaseProjectId())
 }
 
 let cachedApp: App | null = null
 
-export function getAdminApp(): App {
+async function getAdminApp(): Promise<App> {
   if (cachedApp) return cachedApp
+
+  const { getApps, initializeApp, applicationDefault, cert } = await import('firebase-admin/app')
   const existing = getApps()
   if (existing.length > 0) {
     cachedApp = existing[0]
     return cachedApp
   }
 
-  const projectId =
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
-    process.env.FIREBASE_PROJECT_ID ||
-    'demo-project'
-
+  const projectId = getFirebaseProjectId() || 'demo-project'
   const serviceAccount = parseServiceAccount()
+
   if (serviceAccount) {
     cachedApp = initializeApp({ credential: cert(serviceAccount), projectId })
   } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     cachedApp = initializeApp({ credential: applicationDefault(), projectId })
   } else {
-    // Sufficient for verifyIdToken(idToken) when projectId is set
     cachedApp = initializeApp({ projectId })
   }
 
   return cachedApp
 }
 
-export function getAdminAuth(): Auth {
-  return getAuth(getAdminApp())
-}
-
-export function getAdminDb(): Firestore {
-  return getFirestore(getAdminApp())
+export async function getAdminDb(): Promise<Firestore> {
+  const app = await getAdminApp()
+  const { getFirestore } = await import('firebase-admin/firestore')
+  return getFirestore(app)
 }

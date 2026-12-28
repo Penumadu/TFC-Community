@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAdminAuth, getAdminDb, hasAdminCredentials, hasFirebaseProjectId } from '@/lib/firebase/server'
+import { getAdminDb, getFirebaseProjectId, hasAdminCredentials } from '@/lib/firebase/server'
+import { verifyFirebaseIdToken } from '@/lib/firebase/verify-token'
 import {
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
@@ -32,29 +33,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No ID token provided' }, { status: 400 })
     }
 
-    if (!hasFirebaseProjectId()) {
+    const projectId = getFirebaseProjectId()
+    if (!projectId) {
       return NextResponse.json(
         { error: 'Firebase project is not configured on the server.' },
         { status: 500 }
       )
     }
 
-    const decodedToken = await getAdminAuth().verifyIdToken(idToken)
+    const decodedToken = await verifyFirebaseIdToken(idToken, projectId)
     const uid = decodedToken.uid
-    const email = typeof decodedToken.email === 'string' ? decodedToken.email : undefined
-    const phone =
-      typeof decodedToken.phone_number === 'string' ? decodedToken.phone_number : undefined
+    const email = decodedToken.email
+    const phone = decodedToken.phone_number
     const isAnonymous = decodedToken.firebase?.sign_in_provider === 'anonymous'
 
     // If Admin credentials are configured, ensure the user profile document exists
     if (hasAdminCredentials()) {
       try {
-        const profileRef = getAdminDb().collection('profiles').doc(uid)
+        const adminDb = await getAdminDb()
+        const profileRef = adminDb.collection('profiles').doc(uid)
         const snap = await profileRef.get()
         if (!snap.exists) {
           const now = new Date().toISOString()
           const displayName =
-            (typeof decodedToken.name === 'string' && decodedToken.name.trim()) ||
+            (decodedToken.name && decodedToken.name.trim()) ||
             (email ? email.split('@')[0] : null) ||
             (phone ? 'Verified Member' : null) ||
             (isAnonymous ? 'Guest Member' : 'Community Member')
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
             halton_town: 'Milton',
             vsc_status: null,
             availability: 'available',
-            avatar_url: typeof decodedToken.picture === 'string' ? decodedToken.picture : null,
+            avatar_url: decodedToken.picture ?? null,
             bio: null,
             is_admin: false,
             is_suspended: false,

@@ -23,7 +23,8 @@ export default async function PortalLayout({
 
   if (hasAdminCredentials()) {
     try {
-      const profileDoc = await getAdminDb().collection('profiles').doc(session.uid).get()
+      const adminDb = await getAdminDb()
+      const profileDoc = await adminDb.collection('profiles').doc(session.uid).get()
       if (profileDoc.exists) {
         const data = profileDoc.data()
         if (typeof data?.display_name === 'string' && data.display_name.trim()) {

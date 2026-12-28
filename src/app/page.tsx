@@ -11,7 +11,7 @@ export default async function HomePage() {
 
   if (hasAdminCredentials()) {
     try {
-      const adminDb = getAdminDb()
+      const adminDb = await getAdminDb()
       const [profilesSnap, tradesSnap, venuesSnap] = await Promise.all([
         adminDb.collection('profiles').count().get(),
         adminDb.collection('tradespeople').where('is_active', '==', true).count().get(),
