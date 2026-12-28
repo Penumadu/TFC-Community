@@ -31,30 +31,36 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [dict, setDict] = useState<Dictionary>(en as Dictionary)
   const [isLoading, setIsLoading] = useState(false)
 
-  // Load saved preference from IndexedDB on mount
-  useEffect(() => {
-    getPreference<Locale>('locale', 'en').then((saved) => {
-      if (saved !== 'en') loadDict(saved)
-    })
-  }, [])
-
   const loadDict = useCallback(async (newLocale: Locale) => {
     setIsLoading(true)
     try {
-      const module = await import(`@/lib/i18n/${newLocale}.json`)
-      setDict(module.default as Dictionary)
+      const mod = await import(`@/lib/i18n/${newLocale}.json`)
+      setDict(mod.default as Dictionary)
       setLocale(newLocale)
       await setPreference('locale', newLocale)
-      // Update <html lang> attribute for screen readers
       document.documentElement.lang = newLocale
     } finally {
       setIsLoading(false)
     }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    getPreference<Locale>('locale', 'en')
+      .then((saved) => {
+        if (active && saved !== 'en') {
+          void loadDict(saved)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [loadDict])
+
   const toggleLanguage = useCallback(() => {
     const next: Locale = locale === 'en' ? 'te' : 'en'
-    loadDict(next)
+    void loadDict(next)
   }, [locale, loadDict])
 
   return (

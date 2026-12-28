@@ -1,34 +1,40 @@
 import Header from '@/components/layout/Header'
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
-import { adminAuth } from '@/lib/firebase/server'
-import { db } from '@/lib/firebase/client'
-import { doc, getDoc } from 'firebase/firestore'
+import { getServerSession } from '@/lib/auth/session'
+import { getAdminDb, hasAdminCredentials } from '@/lib/firebase/server'
 
 export default async function PortalLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const sessionCookie = (await cookies()).get('session')?.value || ''
+  const session = await getServerSession()
 
-  if (!sessionCookie) {
+  if (!session) {
     redirect('/login')
   }
 
-  let decodedClaims: any = null;
-  if (sessionCookie) {
-    decodedClaims = { uid: sessionCookie, phone_number: '' }
-  }
+  let displayName = session.email
+    ? session.email.split('@')[0]
+    : session.phone
+      ? 'Verified Member'
+      : 'Member'
+  let isAdmin = false
 
-  if (!decodedClaims) {
-    redirect('/login')
+  if (hasAdminCredentials()) {
+    try {
+      const profileDoc = await getAdminDb().collection('profiles').doc(session.uid).get()
+      if (profileDoc.exists) {
+        const data = profileDoc.data()
+        if (typeof data?.display_name === 'string' && data.display_name.trim()) {
+          displayName = data.display_name
+        }
+        isAdmin = data?.is_admin === true
+      }
+    } catch (err) {
+      console.warn('PortalLayout profile read skipped:', err)
+    }
   }
-  const profileDoc = await getDoc(doc(db, 'profiles', decodedClaims.uid))
-  const profile = profileDoc.exists() ? profileDoc.data() : null
-
-  const displayName = profile?.display_name || (decodedClaims.phone_number ? 'Verified User' : 'Guest User')
-  const isAdmin = profile?.is_admin === true;
 
   return (
     <>
@@ -37,7 +43,7 @@ export default async function PortalLayout({
         {children}
       </main>
       <footer className="bg-secondary text-white/60 py-6 text-center text-sm" role="contentinfo">
-        <span>TFC Community Portal — Halton Region & GTA</span>
+        <span>TFC Community Portal — Halton Region &amp; GTA</span>
       </footer>
     </>
   )

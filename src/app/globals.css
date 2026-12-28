@@ -1,8 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
-
 @import 'tailwindcss';
 
-/* ─── Tailwind v4 Theme (replaces tailwind.config.ts) ──────────────────────── */
+/* ─── Tailwind v4 Theme ────────────────────────────────────────────────────── */
 @theme {
   /* Colors */
   --color-primary:           #F5A623;
@@ -29,6 +27,7 @@
   --color-text-accent:       #005A70;
 
   --color-success:           #2E7D32;
+  --color-success-dark:      #1B5E20;
   --color-success-light:     #E8F5E9;
   --color-warning:           #F57C00;
   --color-warning-light:     #FFF3E0;
@@ -146,15 +145,18 @@ a:hover { color: var(--color-secondary); }
     border: 1px solid #f3f4f6;
   }
 
-  /* Buttons */
-  .btn {
+  /* Buttons (no CSS Modules `composes`) */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     padding: 0.625rem 1.25rem;
     border-radius: 8px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.2;
     transition: all 0.2s ease-in-out;
@@ -163,44 +165,60 @@ a:hover { color: var(--color-secondary); }
     border: none;
     text-decoration: none;
   }
-  .btn:focus-visible {
+  .btn:focus-visible,
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-outline:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:disabled,
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-outline:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
   .btn-primary {
-    composes: btn;
     background-color: var(--color-primary);
     color: white;
     box-shadow: var(--shadow-card);
   }
-  .btn-primary:hover { background-color: var(--color-primary-dark); box-shadow: var(--shadow-elevated); }
+  .btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    color: white;
+    box-shadow: var(--shadow-elevated);
+  }
   .btn-primary:active { transform: scale(0.98); }
 
   .btn-secondary {
-    composes: btn;
     background-color: var(--color-secondary);
     color: white;
     box-shadow: var(--shadow-card);
   }
-  .btn-secondary:hover { background-color: var(--color-secondary-light); }
+  .btn-secondary:hover {
+    background-color: var(--color-secondary-light);
+    color: white;
+  }
   .btn-secondary:active { transform: scale(0.98); }
 
   .btn-outline {
-    composes: btn;
     background: transparent;
     border: 2px solid var(--color-primary);
-    color: var(--color-primary);
+    color: var(--color-primary-dark);
   }
-  .btn-outline:hover { background-color: var(--color-primary); color: white; }
+  .btn-outline:hover {
+    background-color: var(--color-primary);
+    color: white;
+  }
   .btn-outline:active { transform: scale(0.98); }
 
   /* Input */
   .input {
     width: 100%;
     padding: 0.75rem 1rem;
-    font-size: 17px;
+    font-size: 16px;
     border-radius: 8px;
     border: 1px solid #e5e7eb;
     background-color: var(--color-surface);

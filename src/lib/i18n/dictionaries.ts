@@ -1,5 +1,3 @@
-import 'server-only'
-
 import en from './en.json'
 import te from './te.json'
 

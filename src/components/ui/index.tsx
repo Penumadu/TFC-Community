@@ -118,6 +118,7 @@ export function Badge({ children, variant = 'gray', icon, className }: BadgeProp
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
 interface CardProps {
+  id?: string
   children: React.ReactNode
   className?: string
   elevated?: boolean
@@ -127,6 +128,7 @@ interface CardProps {
 }
 
 export function Card({
+  id,
   children,
   className,
   elevated = false,
@@ -136,6 +138,7 @@ export function Card({
 }: CardProps) {
   return (
     <Tag
+      id={id}
       onClick={onClick}
       className={clsx(
         'bg-surface rounded-card border border-gray-100 overflow-hidden',
@@ -193,11 +196,17 @@ const statusConfig: Record<StatusType, { color: string; label: string }> = {
   offline:             { color: 'bg-gray-400', label: 'Offline' },
 }
 
-export function StatusDot({ status }: { status: StatusType }) {
-  const { color, label } = statusConfig[status]
+export function StatusDot({ status }: { status?: string | null }) {
+  const safeStatus: StatusType =
+    status && status in statusConfig
+      ? (status as StatusType)
+      : status === 'online'
+        ? 'available'
+        : 'offline'
+  const { color, label } = statusConfig[safeStatus]
   return (
     <span
-      className={clsx('inline-block w-2.5 h-2.5 rounded-full', color)}
+      className={clsx('inline-block w-2.5 h-2.5 rounded-full flex-shrink-0', color)}
       role="img"
       aria-label={label}
       title={label}

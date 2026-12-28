@@ -1,7 +1,6 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  // ── PWA / Service Worker headers ─────────────────────────────────────────
   async headers() {
     return [
       {
@@ -9,7 +8,6 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
@@ -28,22 +26,19 @@ const nextConfig: NextConfig = {
     ]
   },
 
-  // ── Image domains ─────────────────────────────────────────────────────────
   images: {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '*.supabase.co',
-        pathname: '/storage/v1/object/public/**',
+        hostname: 'firebasestorage.googleapis.com',
       },
       {
         protocol: 'https',
-        hostname: 'api.mapbox.com',
+        hostname: 'lh3.googleusercontent.com',
       },
     ],
   },
 
-  // ── Redirects ─────────────────────────────────────────────────────────────
   async redirects() {
     return [
       {
@@ -54,7 +49,6 @@ const nextConfig: NextConfig = {
     ]
   },
 
-  // ── TypeScript ────────────────────────────────────────────────────────────
   typescript: {
     ignoreBuildErrors: false,
   },

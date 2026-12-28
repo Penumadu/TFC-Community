@@ -1,7 +1,7 @@
 // Service Worker for TFC Community Portal
 // Handles: push notifications, offline caching, background sync
 
-const CACHE_VERSION = 'tfc-v1'
+const CACHE_VERSION = 'tfc-v2'
 const STATIC_CACHE = `${CACHE_VERSION}-static`
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`
 
@@ -10,12 +10,24 @@ const STATIC_ASSETS = [
   '/~offline',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png',
+]
+
+const BYPASS_HOSTS = [
+  'googleapis.com',
+  'firebaseio.com',
+  'firebaseapp.com',
+  'identitytoolkit.googleapis.com',
+  'securetoken.googleapis.com',
+  'firestore.googleapis.com',
 ]
 
 // ── Install ────────────────────────────────────────────────────────────────
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(STATIC_CACHE).then((cache) =>
+      Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)))
+    )
   )
   self.skipWaiting()
 })
@@ -38,11 +50,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
 
-  // Skip non-GET and chrome-extension requests
+  // Skip non-GET and non-HTTP requests
   if (request.method !== 'GET' || !request.url.startsWith('http')) return
 
-  // API requests: Network first, no cache fallback (data must be fresh)
-  if (request.url.includes('/api/') || request.url.includes('supabase.co')) {
+  // Bypass API & Firebase requests (data must be fresh)
+  if (
+    request.url.includes('/api/') ||
+    BYPASS_HOSTS.some((host) => request.url.includes(host))
+  ) {
     event.respondWith(fetch(request).catch(() => new Response(null, { status: 503 })))
     return
   }
@@ -51,11 +66,15 @@ self.addEventListener('fetch', (event) => {
   if (request.destination === 'image' || request.destination === 'font') {
     event.respondWith(
       caches.match(request).then(
-        (cached) => cached || fetch(request).then((response) => {
-          const clone = response.clone()
-          caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone))
-          return response
-        })
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const clone = response.clone()
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone))
+            }
+            return response
+          })
       )
     )
     return
@@ -75,8 +94,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        const clone = response.clone()
-        caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone))
+        if (response.ok) {
+          const clone = response.clone()
+          caches.open(DYNAMIC_CACHE).then((cache) => cache.put(request, clone))
+        }
         return response
       })
       .catch(() => caches.match(request))
@@ -93,7 +114,7 @@ self.addEventListener('push', (event) => {
       icon: data.icon || '/icons/icon-192.png',
       badge: '/icons/badge-72.png',
       tag: data.tag || 'tfc-notification',
-      data: data,
+      data,
       vibrate: [100, 50, 100],
       actions: data.actions || [],
     })
@@ -120,8 +141,6 @@ self.addEventListener('sync', (event) => {
 })
 
 async function processSyncQueue() {
-  // The main app handles IndexedDB sync queue processing
-  // This event wakes the app when connectivity is restored
   const allClients = await clients.matchAll({ type: 'window' })
   allClients.forEach((client) => client.postMessage({ type: 'SYNC_READY' }))
 }

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { AuthProvider } from '@/lib/auth/AuthContext'
 import { LanguageProvider } from '@/lib/i18n/LanguageContext'
+import OfflineSyncManager from '@/components/pwa/OfflineSyncManager'
 
 export const metadata: Metadata = {
   title: {
@@ -69,30 +71,27 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
-        />
-        <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
         />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="min-h-dvh bg-bg font-sans antialiased">
-        <LanguageProvider>
-          <div id="app-root" className="flex flex-col min-h-dvh">
-            {children}
-          </div>
-        </LanguageProvider>
-        {/* Service Worker registration */}
+        <AuthProvider>
+          <LanguageProvider>
+            <OfflineSyncManager />
+            <div id="app-root" className="flex flex-col min-h-dvh">
+              {children}
+            </div>
+          </LanguageProvider>
+        </AuthProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
                 });
               }
             `,

@@ -1,33 +1,42 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { addDoc, collection } from 'firebase/firestore'
+import { Briefcase, PlusCircle } from 'lucide-react'
+import { db } from '@/lib/firebase/client'
+import { useAuth } from '@/lib/auth/AuthContext'
 import Button from '@/components/ui/Button'
 import { Card } from '@/components/ui/index'
-import { Briefcase, PlusCircle } from 'lucide-react'
-import { auth, db } from '@/lib/firebase/client'
-import { collection, addDoc } from 'firebase/firestore'
+import { HALTON_TOWNS, TRADE_CATEGORIES, type TradeCategory } from '@/lib/types/domain'
 
 export default function DirectoryForm() {
   const router = useRouter()
+  const { user, profile } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   const [formData, setFormData] = useState({
-    company_name: '',
-    short_description: '',
-    category: 'Plumbing',
+    business_name: '',
+    category: 'plumber' as TradeCategory,
+    description: '',
+    service_area: ['Milton'] as string[],
+    years_experience: '',
+    license_number: '',
+    insurance_verified: false,
+    diagnostic_fee: '',
+    hourly_rate: '',
     speaks_telugu: true,
     emergency_24_7: false,
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type } = e.target
-    if (type === 'checkbox') {
-      setFormData(prev => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }))
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }))
-    }
+  const toggleArea = (town: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      service_area: prev.service_area.includes(town)
+        ? prev.service_area.filter((t) => t !== town)
+        : [...prev.service_area, town],
+    }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -36,21 +45,37 @@ export default function DirectoryForm() {
     setError(null)
 
     try {
-      const user = auth.currentUser
-      if (!user) throw new Error('You must be logged in to list a service.')
+      if (!user) throw new Error('You must be signed in to list a service.')
+      if (!formData.business_name.trim()) throw new Error('Please enter a business or service name.')
+      if (formData.service_area.length === 0) throw new Error('Please select at least one service area.')
 
-      await addDoc(collection(db, 'tradespeople'), {
-        ...formData,
+      const now = new Date().toISOString()
+      const docRef = await addDoc(collection(db, 'tradespeople'), {
         profile_id: user.uid,
-        community_vouched: false, // New listings aren't vouched yet
+        business_name: formData.business_name.trim(),
+        category: formData.category,
+        description: formData.description.trim(),
+        service_area: formData.service_area,
+        years_experience: formData.years_experience ? Number(formData.years_experience) : null,
+        license_number: formData.license_number.trim() || null,
+        insurance_verified: formData.insurance_verified,
+        diagnostic_fee: formData.diagnostic_fee ? Number(formData.diagnostic_fee) : null,
+        hourly_rate: formData.hourly_rate ? Number(formData.hourly_rate) : null,
+        speaks_telugu: formData.speaks_telugu,
+        emergency_24_7: formData.emergency_24_7,
+        community_vouched: false,
         avg_rating: 0,
-        is_active: true
+        total_reviews: 0,
+        is_active: true,
+        created_at: now,
+        updated_at: now,
       })
-      router.push('/directory')
+
+      router.push(`/directory/${docRef.id}`)
       router.refresh()
-    } catch (err: any) {
+    } catch (err) {
       console.error(err)
-      setError(err.message || 'Failed to submit service.')
+      setError(err instanceof Error ? err.message : 'Failed to submit service.')
     } finally {
       setLoading(false)
     }
@@ -61,102 +86,186 @@ export default function DirectoryForm() {
       <div className="p-6">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-            <Briefcase className="w-6 h-6 text-primary" />
+            <Briefcase className="w-6 h-6 text-primary-dark" />
           </div>
           <div>
             <h2 className="text-xl font-heading font-bold text-text">List your Service</h2>
-            <p className="text-sm text-text-muted">Add your trade or business to the directory.</p>
+            <p className="text-sm text-text-muted">
+              Publishing as <strong className="text-text">{profile?.display_name ?? 'Member'}</strong>
+            </p>
           </div>
         </div>
 
         {error && (
-          <div className="bg-danger/10 text-danger border border-danger/20 rounded-md p-3 text-sm mb-6">
+          <div role="alert" className="bg-danger/10 text-danger border border-danger/20 rounded-md p-3 text-sm mb-6">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="company_name" className="block text-sm font-semibold text-text mb-1.5">
-              Business / Company Name
+            <label htmlFor="business_name" className="block text-sm font-semibold text-text mb-1.5">
+              Business / Service Name
             </label>
             <input
-              id="company_name"
-              name="company_name"
+              id="business_name"
               type="text"
-              className="input w-full"
-              value={formData.company_name}
-              onChange={handleChange}
+              className="input"
+              value={formData.business_name}
+              onChange={(e) => setFormData((p) => ({ ...p, business_name: e.target.value }))}
               placeholder="e.g. Sri Venkateswara Plumbing"
               required
             />
           </div>
 
-          <div>
-            <label htmlFor="category" className="block text-sm font-semibold text-text mb-1.5">
-              Category
-            </label>
-            <select
-              id="category"
-              name="category"
-              className="input w-full"
-              value={formData.category}
-              onChange={handleChange}
-            >
-              <option value="Plumbing">Plumbing</option>
-              <option value="Electrical">Electrical</option>
-              <option value="HVAC">HVAC</option>
-              <option value="Real Estate">Real Estate</option>
-              <option value="Catering">Catering</option>
-              <option value="Tutoring">Tutoring</option>
-              <option value="Other">Other</option>
-            </select>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="category" className="block text-sm font-semibold text-text mb-1.5">
+                Trade Category
+              </label>
+              <select
+                id="category"
+                className="input"
+                value={formData.category}
+                onChange={(e) =>
+                  setFormData((p) => ({ ...p, category: e.target.value as TradeCategory }))
+                }
+              >
+                {TRADE_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="years_experience" className="block text-sm font-semibold text-text mb-1.5">
+                Years of Experience
+              </label>
+              <input
+                id="years_experience"
+                type="number"
+                min="0"
+                max="70"
+                className="input"
+                placeholder="e.g. 8"
+                value={formData.years_experience}
+                onChange={(e) => setFormData((p) => ({ ...p, years_experience: e.target.value }))}
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="diagnostic_fee" className="block text-sm font-semibold text-text mb-1.5">
+                Diagnostic Fee ($)
+              </label>
+              <input
+                id="diagnostic_fee"
+                type="number"
+                min="0"
+                step="0.01"
+                className="input"
+                placeholder="e.g. 120"
+                value={formData.diagnostic_fee}
+                onChange={(e) => setFormData((p) => ({ ...p, diagnostic_fee: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label htmlFor="hourly_rate" className="block text-sm font-semibold text-text mb-1.5">
+                Hourly Rate ($)
+              </label>
+              <input
+                id="hourly_rate"
+                type="number"
+                min="0"
+                step="0.01"
+                className="input"
+                placeholder="e.g. 95"
+                value={formData.hourly_rate}
+                onChange={(e) => setFormData((p) => ({ ...p, hourly_rate: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label htmlFor="license_number" className="block text-sm font-semibold text-text mb-1.5">
+                License # (optional)
+              </label>
+              <input
+                id="license_number"
+                type="text"
+                className="input"
+                placeholder="e.g. ESA / TSSA"
+                value={formData.license_number}
+                onChange={(e) => setFormData((p) => ({ ...p, license_number: e.target.value }))}
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="short_description" className="block text-sm font-semibold text-text mb-1.5">
-              Short Description
+            <span className="block text-sm font-semibold text-text mb-2">Service Areas</span>
+            <div className="flex flex-wrap gap-3">
+              {HALTON_TOWNS.map((town) => (
+                <label key={town.value} className="inline-flex items-center gap-2 text-sm text-text cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.service_area.includes(town.value)}
+                    onChange={() => toggleArea(town.value)}
+                    className="w-4 h-4 accent-secondary rounded"
+                  />
+                  {town.label}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="description" className="block text-sm font-semibold text-text mb-1.5">
+              Description
             </label>
             <textarea
-              id="short_description"
-              name="short_description"
-              className="input w-full min-h-[100px]"
-              value={formData.short_description}
-              onChange={handleChange}
-              placeholder="Briefly describe your services..."
+              id="description"
+              className="input min-h-[110px]"
+              maxLength={1000}
+              value={formData.description}
+              onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
+              placeholder="Describe your services, specialties, warranty, and typical response times..."
               required
             />
           </div>
 
-          <div className="space-y-3 pt-2">
-            <label className="flex items-center gap-2 text-sm text-text font-medium">
+          <div className="space-y-3 pt-1">
+            <label className="flex items-center gap-2 text-sm text-text font-medium cursor-pointer">
               <input
                 type="checkbox"
-                name="speaks_telugu"
                 checked={formData.speaks_telugu}
-                onChange={handleChange}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
+                onChange={(e) => setFormData((p) => ({ ...p, speaks_telugu: e.target.checked }))}
+                className="w-4 h-4 accent-secondary rounded"
               />
               Fluent in Telugu
             </label>
-            <label className="flex items-center gap-2 text-sm text-text font-medium">
+            <label className="flex items-center gap-2 text-sm text-text font-medium cursor-pointer">
               <input
                 type="checkbox"
-                name="emergency_24_7"
                 checked={formData.emergency_24_7}
-                onChange={handleChange}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
+                onChange={(e) => setFormData((p) => ({ ...p, emergency_24_7: e.target.checked }))}
+                className="w-4 h-4 accent-danger rounded"
               />
               Available for 24/7 Emergencies
+            </label>
+            <label className="flex items-center gap-2 text-sm text-text font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.insurance_verified}
+                onChange={(e) => setFormData((p) => ({ ...p, insurance_verified: e.target.checked }))}
+                className="w-4 h-4 accent-success rounded"
+              />
+              Carry General Liability Insurance
             </label>
           </div>
 
           <div className="pt-4 border-t border-gray-100 flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/directory')}
-            >
+            <Button type="button" variant="outline" onClick={() => router.push('/directory')}>
               Cancel
             </Button>
             <Button

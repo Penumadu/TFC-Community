@@ -1,8 +1,890 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // =========================================================================
+    // Assumed Data Model & Security Design — TFC Community Portal
+    // =========================================================================
+    //
+    // Circle-of-Trust model:
+    //   - Zero unauthenticated access (no public reads or writes).
+    //   - Suspended profiles are blocked from creating/updating community data.
+    //   - Admin authority is derived solely from profiles/{uid}.is_admin == true
+    //     (never self-assignable or self-modifiable by clients).
+    //   - PII (phone, email) for members lives in profiles/{userId}/private/*
+    //     and for handshake exchanges in handshake_requests/{docId}/contacts/*.
+    //     Do NOT store phone numbers or emails in root profiles/{userId} docs.
+    //
+    // Collections:
+    //   - profiles/{userId}
+    //     Subcollection: profiles/{userId}/private/{docId} (phone, email, preferred_method)
+    //   - vsc_submissions/{userId}
+    //   - vouches/{vouchId}
+    //   - tradespeople/{docId}
+    //   - venues/{docId}
+    //   - childcare_providers/{docId}
+    //   - reviews/{docId}
+    //   - venue_reviews/{docId}
+    //   - childcare_reviews/{docId}
+    //   - pro_tips/{docId}
+    //   - coop_ledger/{docId}
+    //   - coop_balances/{userId}
+    //   - bus_buddy_matches/{docId}
+    //   - handshake_requests/{docId}
+    //     Subcollection: handshake_requests/{docId}/contacts/{contactUserId}
+    //
+    // Note: Both canonical (src/lib/types/domain.ts) and legacy form fields
+    // (e.g. company_name/short_description, hours_exchanged/notes, online)
+    // are permitted with strict type and size bounds.
+    //
+    // =========================================================================
+    // Core Auth & Trust-Tier Helper Functions
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function profilePath(userId) {
+      return /databases/$(database)/documents/profiles/$(userId);
+    }
+
+    function hasProfile(userId) {
+      return exists(profilePath(userId));
+    }
+
+    // Must only be called when isSignedIn() is already verified.
+    function isNotSuspended() {
+      return !hasProfile(uid()) ||
+        get(profilePath(uid())).data.get('is_suspended', false) != true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        hasProfile(uid()) &&
+        get(profilePath(uid())).data.get('is_admin', false) == true;
+    }
+
+    function isTier2OrAbove() {
+      return isSignedIn() &&
+        hasProfile(uid()) &&
+        get(profilePath(uid())).data.get('tier', 'tier1_browser') in ['tier2_poster', 'tier3_childcare'];
+    }
+
+    function isTier3() {
+      return isSignedIn() &&
+        hasProfile(uid()) &&
+        get(profilePath(uid())).data.get('tier', 'tier1_browser') == 'tier3_childcare';
+    }
+
+    function isVscApproved(userId) {
+      return hasProfile(userId) &&
+        get(profilePath(userId)).data.get('vsc_status', null) == 'approved';
+    }
+
+    function handshakePath(docId) {
+      return /databases/$(database)/documents/handshake_requests/$(docId);
+    }
+
+    function hasHandshake(docId) {
+      return exists(handshakePath(docId));
+    }
+
+    function handshakeData(docId) {
+      return get(handshakePath(docId)).data;
+    }
+
+    // =========================================================================
+    // Type, Size, and Format Validation Helpers (DoS / Type-Juggling Defense)
+    // =========================================================================
+
+    function isOptionalBoundedString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() >= minLen &&
+          data[field].size() <= maxLen);
+    }
+
+    function isOptionalBoundedNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is number &&
+          data[field] >= minVal &&
+          data[field] <= maxVal);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is bool;
+    }
+
+    function isOptionalBoundedList(data, field, maxSize) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isOptionalDateField(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is timestamp ||
+        (data[field] is string && data[field].size() <= 64);
+    }
+
+    function isOptionalUrl(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() <= 2048 &&
+          (data[field] == '' ||
+            data[field].matches('^https://.*') ||
+            data[field].matches('^http://.*')));
+    }
+
+    function isOptionalEmail(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field].size() <= 254 &&
+          (data[field] == '' ||
+            data[field].matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')));
+    }
+
+    function isValidRatingSummaryUpdate(data) {
+      return isOptionalBoundedNumber(data, 'avg_rating', 0, 5) &&
+        isOptionalBoundedNumber(data, 'total_reviews', 0, 1000000) &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function createdAtUnchanged() {
+      return !('created_at' in resource.data) ||
+        request.resource.data.get('created_at', null) == resource.data.get('created_at', null);
+    }
+
+    // =========================================================================
+    // Domain Validators (Called in both create and update)
+    // =========================================================================
+
+    function isValidProfileData(data) {
+      return isOptionalBoundedString(data, 'id', 1, 128) &&
+        isOptionalBoundedString(data, 'display_name', 1, 100) &&
+        isOptionalBool(data, 'phone_verified') &&
+        (!('tier' in data) || data.tier in ['tier1_browser', 'tier2_poster', 'tier3_childcare']) &&
+        isOptionalBoundedList(data, 'languages', 20) &&
+        isOptionalBoundedString(data, 'location_label', 0, 120) &&
+        isOptionalBoundedString(data, 'halton_town', 0, 80) &&
+        (!('vsc_status' in data) || data.vsc_status == null || data.vsc_status in ['pending', 'approved', 'rejected', 'expired']) &&
+        isOptionalDateField(data, 'vsc_uploaded_at') &&
+        isOptionalDateField(data, 'vsc_verified_at') &&
+        isOptionalDateField(data, 'vsc_expiry') &&
+        (!('availability' in data) || data.availability in ['available', 'busy', 'emergency_available', 'offline', 'online']) &&
+        isOptionalBoundedString(data, 'emergency_note', 0, 500) &&
+        isOptionalUrl(data, 'avatar_url') &&
+        isOptionalBoundedString(data, 'bio', 0, 1000) &&
+        isOptionalBool(data, 'is_admin') &&
+        isOptionalBool(data, 'is_suspended') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function validOwnerTierUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tier']) ||
+        (resource.data.get('tier', 'tier1_browser') == 'tier1_browser' &&
+          request.resource.data.get('tier', 'tier1_browser') == 'tier2_poster');
+    }
+
+    function validOwnerVscStatusUpdate() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['vsc_status']) ||
+        (request.resource.data.get('vsc_status', null) == 'pending' &&
+          resource.data.get('vsc_status', null) != 'approved');
+    }
+
+    function isValidPrivateContact(data) {
+      return isOptionalBoundedString(data, 'phone', 0, 32) &&
+        isOptionalEmail(data, 'email') &&
+        (!('preferred_method' in data) || data.preferred_method == null || data.preferred_method in ['phone', 'whatsapp', 'email', 'text']) &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidVscSubmission(data) {
+      return isOptionalBoundedString(data, 'user_id', 1, 128) &&
+        isOptionalBoundedString(data, 'display_name', 0, 100) &&
+        isOptionalBoundedString(data, 'reference_number', 0, 120) &&
+        isOptionalBoundedString(data, 'issuing_agency', 0, 200) &&
+        isOptionalDateField(data, 'issue_date') &&
+        isOptionalDateField(data, 'expiry_date') &&
+        isOptionalBool(data, 'attested') &&
+        data.get('status', '') in ['pending', 'approved', 'rejected'] &&
+        isOptionalBoundedString(data, 'admin_note', 0, 1000) &&
+        isOptionalDateField(data, 'submitted_at') &&
+        isOptionalDateField(data, 'reviewed_at') &&
+        isOptionalBoundedString(data, 'reviewed_by', 0, 128);
+    }
+
+    function isValidVouch(data) {
+      return data.voucher_id is string && data.voucher_id.size() > 0 && data.voucher_id.size() <= 128 &&
+        data.vouchee_id is string && data.vouchee_id.size() > 0 && data.vouchee_id.size() <= 128 &&
+        data.get('status', 'pending') in ['pending', 'accepted', 'rejected', 'expired'] &&
+        isOptionalBoundedString(data, 'vouch_message', 0, 1000) &&
+        isOptionalBoundedString(data, 'voucher_name', 0, 100) &&
+        isOptionalBoundedString(data, 'vouchee_name', 0, 100) &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'resolved_at');
+    }
+
+    function isValidTradesperson(data) {
+      return data.profile_id is string && data.profile_id.size() > 0 && data.profile_id.size() <= 128 &&
+        isOptionalBoundedString(data, 'business_name', 0, 150) &&
+        isOptionalBoundedString(data, 'company_name', 0, 150) &&
+        isOptionalBoundedString(data, 'category', 1, 60) &&
+        isOptionalBoundedList(data, 'subcategories', 20) &&
+        isOptionalBool(data, 'speaks_telugu') &&
+        isOptionalBool(data, 'emergency_24_7') &&
+        isOptionalBool(data, 'community_vouched') &&
+        isOptionalBoundedString(data, 'description', 0, 3000) &&
+        isOptionalBoundedString(data, 'short_description', 0, 3000) &&
+        isOptionalBoundedList(data, 'service_area', 30) &&
+        isOptionalBoundedNumber(data, 'years_experience', 0, 80) &&
+        isOptionalBoundedString(data, 'license_number', 0, 100) &&
+        isOptionalBool(data, 'insurance_verified') &&
+        isOptionalBoundedNumber(data, 'diagnostic_fee', 0, 10000) &&
+        isOptionalBoundedNumber(data, 'hourly_rate', 0, 5000) &&
+        isOptionalBoundedNumber(data, 'avg_rating', 0, 5) &&
+        isOptionalBoundedNumber(data, 'total_reviews', 0, 1000000) &&
+        isOptionalBool(data, 'is_active') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidVenue(data) {
+      return isOptionalBoundedString(data, 'name', 1, 200) &&
+        isOptionalBoundedString(data, 'venue_type', 1, 60) &&
+        isOptionalBoundedString(data, 'description', 0, 3000) &&
+        isOptionalBoundedString(data, 'address', 0, 300) &&
+        isOptionalBoundedString(data, 'city', 0, 100) &&
+        isOptionalBoundedNumber(data, 'max_capacity', 0, 100000) &&
+        isOptionalBoundedString(data, 'pricing_notes', 0, 1000) &&
+        isOptionalBoundedNumber(data, 'hourly_rate', 0, 50000) &&
+        isOptionalBoundedNumber(data, 'full_day_rate', 0, 200000) &&
+        isOptionalBoundedNumber(data, 'deposit_required', 0, 100000) &&
+        isOptionalBool(data, 'external_catering_allowed') &&
+        isOptionalBool(data, 'vegetarian_kitchen') &&
+        isOptionalBool(data, 'dedicated_veg_kitchen') &&
+        isOptionalBool(data, 'alcohol_allowed') &&
+        isOptionalBool(data, 'fire_permit_available') &&
+        isOptionalBoundedNumber(data, 'parking_capacity', 0, 50000) &&
+        isOptionalBool(data, 'accessibility_compliant') &&
+        isOptionalBoundedString(data, 'noise_curfew', 0, 200) &&
+        isOptionalBoundedString(data, 'special_rules', 0, 2000) &&
+        isOptionalBoundedString(data, 'contact_phone', 0, 40) &&
+        isOptionalEmail(data, 'contact_email') &&
+        isOptionalUrl(data, 'website_url') &&
+        isOptionalBoundedList(data, 'photo_urls', 20) &&
+        isOptionalBoundedNumber(data, 'avg_rating', 0, 5) &&
+        isOptionalBoundedNumber(data, 'total_reviews', 0, 1000000) &&
+        isOptionalBool(data, 'is_active') &&
+        isOptionalBoundedString(data, 'submitted_by', 0, 128) &&
+        isOptionalBool(data, 'admin_verified') &&
+        isOptionalDateField(data, 'rejected_at') &&
+        isOptionalBoundedString(data, 'rejection_reason', 0, 1000) &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidChildcareProvider(data) {
+      return data.profile_id is string && data.profile_id.size() > 0 && data.profile_id.size() <= 128 &&
+        isOptionalBoundedString(data, 'provider_type', 1, 60) &&
+        isOptionalBoundedNumber(data, 'years_experience', 0, 80) &&
+        isOptionalBoundedList(data, 'languages_spoken', 20) &&
+        isOptionalBool(data, 'pure_vegetarian') &&
+        isOptionalBool(data, 'peanut_free') &&
+        isOptionalBoundedString(data, 'other_dietary_notes', 0, 500) &&
+        isOptionalBool(data, 'first_aid_certified') &&
+        isOptionalBool(data, 'cpr_certified') &&
+        isOptionalBoundedList(data, 'age_groups_served', 10) &&
+        isOptionalBoundedNumber(data, 'max_children', 0, 50) &&
+        isOptionalBoundedNumber(data, 'hourly_rate', 0, 500) &&
+        isOptionalBool(data, 'is_volunteer') &&
+        isOptionalBoundedList(data, 'available_days', 7) &&
+        isOptionalBoundedString(data, 'available_hours', 0, 200) &&
+        isOptionalBool(data, 'emergency_available') &&
+        isOptionalBool(data, 'vsc_verified') &&
+        isOptionalBoundedString(data, 'description', 0, 3000) &&
+        isOptionalBoundedNumber(data, 'avg_rating', 0, 5) &&
+        isOptionalBoundedNumber(data, 'total_reviews', 0, 1000000) &&
+        isOptionalBool(data, 'is_active') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidReview(data) {
+      return data.reviewer_id is string && data.reviewer_id.size() > 0 && data.reviewer_id.size() <= 128 &&
+        isOptionalBoundedString(data, 'entity_id', 1, 128) &&
+        isOptionalBoundedString(data, 'tradesperson_id', 1, 128) &&
+        isOptionalBoundedString(data, 'venue_id', 1, 128) &&
+        isOptionalBoundedString(data, 'provider_id', 1, 128) &&
+        isOptionalBoundedString(data, 'reviewer_name', 0, 100) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isOptionalBoundedString(data, 'title', 0, 200) &&
+        isOptionalBoundedString(data, 'body', 0, 3000) &&
+        isOptionalBool(data, 'is_flagged') &&
+        isOptionalBoundedString(data, 'flag_reason', 0, 500) &&
+        isOptionalBool(data, 'is_approved') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidProTip(data) {
+      return isOptionalBoundedString(data, 'category', 1, 60) &&
+        isOptionalBoundedString(data, 'title_en', 1, 200) &&
+        isOptionalBoundedString(data, 'title_te', 0, 300) &&
+        isOptionalBoundedString(data, 'body_en', 1, 5000) &&
+        isOptionalBoundedString(data, 'body_te', 0, 5000) &&
+        (!('tip_type' in data) || data.tip_type in ['market_rate', 'interview_question', 'bargaining_strategy', 'compliance', 'general']) &&
+        isOptionalBoundedNumber(data, 'gta_avg_rate', 0, 10000) &&
+        isOptionalUrl(data, 'source_url') &&
+        isOptionalBoundedNumber(data, 'sort_order', 0, 10000) &&
+        isOptionalBool(data, 'is_active');
+    }
+
+    function isValidCoopLedger(data) {
+      return data.parent_id is string && data.parent_id.size() > 0 && data.parent_id.size() <= 128 &&
+        data.counterpart_id is string && data.counterpart_id.size() > 0 && data.counterpart_id.size() <= 128 &&
+        data.get('transaction_type', '') in ['credit', 'debit'] &&
+        data.hours is number && data.hours > 0 && data.hours <= 24 &&
+        isOptionalBoundedNumber(data, 'hours_exchanged', 0, 24) &&
+        isOptionalBoundedString(data, 'description', 0, 1000) &&
+        isOptionalBoundedString(data, 'notes', 0, 1000) &&
+        isOptionalBool(data, 'confirmed_by_parent') &&
+        isOptionalBool(data, 'confirmed_by_counterpart') &&
+        isOptionalBool(data, 'declined') &&
+        isOptionalDateField(data, 'session_date') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidCoopBalance(data) {
+      return data.keys().hasOnly(['balance', 'hours_earned', 'hours_spent', 'updated_at']) &&
+        data.balance is number && data.balance >= -10000 && data.balance <= 10000 &&
+        data.hours_earned is number && data.hours_earned >= 0 && data.hours_earned <= 10000 &&
+        data.hours_spent is number && data.hours_spent >= 0 && data.hours_spent <= 10000 &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidBusBuddyMatch(data) {
+      return data.parent_a_id is string && data.parent_a_id.size() > 0 && data.parent_a_id.size() <= 128 &&
+        isOptionalBoundedString(data, 'parent_b_id', 0, 128) &&
+        isOptionalBoundedString(data, 'parent_name', 0, 100) &&
+        (!('school_board' in data) || data.school_board in ['HDSB', 'HDCSB', 'Other']) &&
+        isOptionalBoundedString(data, 'school_name', 0, 200) &&
+        isOptionalBoundedString(data, 'pickup_zone_label', 0, 200) &&
+        isOptionalBoundedList(data, 'days_matched', 7) &&
+        isOptionalBoundedString(data, 'notes', 0, 1000) &&
+        isOptionalBool(data, 'is_active') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidHandshakeRequest(data) {
+      return data.requester_id is string && data.requester_id.size() > 0 && data.requester_id.size() <= 128 &&
+        data.responder_id is string && data.responder_id.size() > 0 && data.responder_id.size() <= 128 &&
+        (!('context_type' in data) || data.context_type in ['tradesperson', 'childcare', 'coop', 'bus_buddy', 'venue']) &&
+        isOptionalBoundedString(data, 'context_id', 0, 128) &&
+        isOptionalBoundedString(data, 'context_label', 0, 200) &&
+        data.get('status', 'requested') in ['requested', 'accepted_by_one', 'unlocked', 'declined', 'expired'] &&
+        isOptionalBoundedString(data, 'requester_message', 0, 1000) &&
+        isOptionalBoundedString(data, 'responder_message', 0, 1000) &&
+        isOptionalDateField(data, 'requester_accepted_at') &&
+        isOptionalDateField(data, 'responder_accepted_at') &&
+        isOptionalDateField(data, 'unlocked_at') &&
+        isOptionalDateField(data, 'expires_at') &&
+        isOptionalDateField(data, 'created_at') &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    function isValidHandshakeContact(data) {
+      return isOptionalBoundedString(data, 'display_name', 1, 100) &&
+        isOptionalBoundedString(data, 'phone', 0, 32) &&
+        isOptionalEmail(data, 'email') &&
+        isOptionalBoundedString(data, 'preferred_method', 0, 40) &&
+        isOptionalBoundedString(data, 'note', 0, 500) &&
+        isOptionalDateField(data, 'updated_at');
+    }
+
+    // Shared rules helper pattern for review collections (inline per match block)
+    function canUpdateFlagOnly() {
+      return isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_flagged', 'flag_reason', 'updated_at']) &&
+        request.resource.data.is_flagged == true &&
+        isOptionalBoundedString(request.resource.data, 'flag_reason', 0, 500) &&
+        isOptionalDateField(request.resource.data, 'updated_at');
+    }
+
+    // =========================================================================
+    // 1. profiles/{userId} (+ private contact subcollection)
+    // =========================================================================
+    match /profiles/{userId} {
+      allow read: if isSignedIn() && (
+        isOwner(userId) ||
+        isAdmin() ||
+        resource.data.get('is_suspended', false) != true
+      );
+
+      allow create: if isOwner(userId) &&
+        request.resource.data.get('is_admin', false) == false &&
+        request.resource.data.get('is_suspended', false) == false &&
+        request.resource.data.get('tier', 'tier1_browser') == 'tier1_browser' &&
+        request.resource.data.get('vsc_status', null) == null &&
+        isValidProfileData(request.resource.data);
+
+      // Tier promotion (tier1_browser -> tier2_poster) is restricted to the profile owner
+      // (triggered when the vouchee accepts their 2nd vouch) or an admin.
+      // Owners may set vsc_status to 'pending' (unless already 'approved'), never to 'approved'.
+      allow update: if (
+        (isAdmin()) ||
+        (isOwner(userId) &&
+          isNotSuspended() &&
+          createdAtUnchanged() &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'is_admin',
+            'is_suspended',
+            'vsc_verified_at',
+            'vsc_expiry'
+          ]) &&
+          validOwnerTierUpdate() &&
+          validOwnerVscStatusUpdate())
+      ) && isValidProfileData(request.resource.data);
+
+      allow delete: if isAdmin();
+
+      // Private PII subcollection (e.g. profiles/{userId}/private/contact)
+      match /private/{docId} {
+        allow read, delete: if isOwner(userId) || isAdmin();
+        allow create, update: if (isOwner(userId) || isAdmin()) &&
+          isValidPrivateContact(request.resource.data);
+      }
+    }
+
+    // =========================================================================
+    // 2. vsc_submissions/{userId}
+    // =========================================================================
+    match /vsc_submissions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId) &&
+        isNotSuspended() &&
+        request.resource.data.get('status', '') == 'pending' &&
+        isValidVscSubmission(request.resource.data);
+
+      allow update: if (
+        isAdmin() ||
+        (isOwner(userId) &&
+          isNotSuspended() &&
+          request.resource.data.get('status', '') == 'pending' &&
+          resource.data.get('status', '') != 'approved' &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'reviewed_at',
+            'reviewed_by',
+            'admin_note'
+          ]))
+      ) && isValidVscSubmission(request.resource.data);
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 3. vouches/{vouchId}
+    // =========================================================================
+    match /vouches/{vouchId} {
+      allow read: if isSignedIn() && (
+        resource.data.voucher_id == uid() ||
+        resource.data.vouchee_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.voucher_id == uid() &&
+        request.resource.data.voucher_id != request.resource.data.vouchee_id &&
+        request.resource.data.get('status', 'pending') in ['pending', 'accepted'] &&
+        isValidVouch(request.resource.data);
+
+      allow update: if isSignedIn() &&
+        isNotSuspended() &&
+        (isAdmin() || (
+          (resource.data.vouchee_id == uid() || resource.data.voucher_id == uid()) &&
+          request.resource.data.voucher_id == resource.data.voucher_id &&
+          request.resource.data.vouchee_id == resource.data.vouchee_id &&
+          createdAtUnchanged()
+        )) &&
+        isValidVouch(request.resource.data);
+
+      allow delete: if isSignedIn() && (
+        resource.data.voucher_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 4. tradespeople/{docId}
+    // =========================================================================
+    match /tradespeople/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_active', true) == true ||
+        resource.data.profile_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.profile_id == uid() &&
+        request.resource.data.get('community_vouched', false) == false &&
+        isValidTradesperson(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidTradesperson(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.profile_id == uid() &&
+          request.resource.data.profile_id == uid() &&
+          createdAtUnchanged() &&
+          request.resource.data.get('community_vouched', false) == resource.data.get('community_vouched', false) &&
+          isValidTradesperson(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avg_rating', 'total_reviews', 'updated_at']) &&
+          isValidRatingSummaryUpdate(request.resource.data))
+      );
+
+      allow delete: if isSignedIn() && (
+        resource.data.profile_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 5. venues/{docId}
+    // =========================================================================
+    match /venues/{docId} {
+      allow read: if isSignedIn() && (
+        (resource.data.get('is_active', true) == true &&
+          resource.data.get('admin_verified', false) == true) ||
+        resource.data.get('submitted_by', '') == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.submitted_by == uid() &&
+        request.resource.data.get('admin_verified', false) == false &&
+        isValidVenue(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidVenue(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.get('submitted_by', '') == uid() &&
+          request.resource.data.get('submitted_by', '') == resource.data.get('submitted_by', '') &&
+          createdAtUnchanged() &&
+          request.resource.data.get('admin_verified', false) == resource.data.get('admin_verified', false) &&
+          isValidVenue(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avg_rating', 'total_reviews', 'updated_at']) &&
+          isValidRatingSummaryUpdate(request.resource.data))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 6. childcare_providers/{docId}
+    // =========================================================================
+    match /childcare_providers/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_active', true) == true ||
+        resource.data.profile_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.profile_id == uid() &&
+        (request.resource.data.get('vsc_verified', false) == false || isVscApproved(uid())) &&
+        isValidChildcareProvider(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidChildcareProvider(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.profile_id == uid() &&
+          request.resource.data.profile_id == uid() &&
+          createdAtUnchanged() &&
+          (request.resource.data.get('vsc_verified', false) == resource.data.get('vsc_verified', false) ||
+            (request.resource.data.get('vsc_verified', false) == true && isVscApproved(uid()))) &&
+          isValidChildcareProvider(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avg_rating', 'total_reviews', 'updated_at']) &&
+          isValidRatingSummaryUpdate(request.resource.data))
+      );
+
+      allow delete: if isSignedIn() && (
+        resource.data.profile_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 7. reviews, venue_reviews, childcare_reviews
+    // =========================================================================
+    match /reviews/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_approved', true) == true ||
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.reviewer_id == uid() &&
+        request.resource.data.get('is_approved', true) == true &&
+        isValidReview(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidReview(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.reviewer_id == uid() &&
+          request.resource.data.reviewer_id == uid() &&
+          createdAtUnchanged() &&
+          request.resource.data.get('is_approved', true) == resource.data.get('is_approved', true) &&
+          isValidReview(request.resource.data)) ||
+        canUpdateFlagOnly()
+      );
+
+      allow delete: if isSignedIn() && (
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    match /venue_reviews/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_approved', true) == true ||
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.reviewer_id == uid() &&
+        request.resource.data.get('is_approved', true) == true &&
+        isValidReview(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidReview(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.reviewer_id == uid() &&
+          request.resource.data.reviewer_id == uid() &&
+          createdAtUnchanged() &&
+          request.resource.data.get('is_approved', true) == resource.data.get('is_approved', true) &&
+          isValidReview(request.resource.data)) ||
+        canUpdateFlagOnly()
+      );
+
+      allow delete: if isSignedIn() && (
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    match /childcare_reviews/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_approved', true) == true ||
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.reviewer_id == uid() &&
+        request.resource.data.get('is_approved', true) == true &&
+        isValidReview(request.resource.data);
+
+      allow update: if (
+        (isAdmin() && isValidReview(request.resource.data)) ||
+        (isSignedIn() &&
+          isNotSuspended() &&
+          resource.data.reviewer_id == uid() &&
+          request.resource.data.reviewer_id == uid() &&
+          createdAtUnchanged() &&
+          request.resource.data.get('is_approved', true) == resource.data.get('is_approved', true) &&
+          isValidReview(request.resource.data)) ||
+        canUpdateFlagOnly()
+      );
+
+      allow delete: if isSignedIn() && (
+        resource.data.reviewer_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 8. pro_tips/{docId}
+    // =========================================================================
+    match /pro_tips/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_active', true) == true ||
+        isAdmin()
+      );
+
+      allow create, update: if isAdmin() && isValidProTip(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 9. coop_ledger/{docId}
+    // =========================================================================
+    match /coop_ledger/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.parent_id == uid() ||
+        resource.data.counterpart_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.parent_id == uid() &&
+        request.resource.data.parent_id != request.resource.data.counterpart_id &&
+        isValidCoopLedger(request.resource.data);
+
+      allow update: if isSignedIn() &&
+        isNotSuspended() &&
+        (isAdmin() || (
+          (resource.data.parent_id == uid() || resource.data.counterpart_id == uid()) &&
+          request.resource.data.parent_id == resource.data.parent_id &&
+          request.resource.data.counterpart_id == resource.data.counterpart_id &&
+          createdAtUnchanged()
+        )) &&
+        isValidCoopLedger(request.resource.data);
+
+      allow delete: if isSignedIn() && (
+        resource.data.parent_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 10. coop_balances/{userId}
+    // =========================================================================
+    match /coop_balances/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Restricted to exact numeric balance keys so counterpart confirmation can
+      // sync both parents' balances client-side. Move to Cloud Functions / Admin SDK
+      // for stronger integrity against arbitrary balance manipulation.
+      allow create, update: if isSignedIn() &&
+        isNotSuspended() &&
+        isValidCoopBalance(request.resource.data);
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 11. bus_buddy_matches/{docId}
+    // =========================================================================
+    match /bus_buddy_matches/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.get('is_active', true) == true ||
+        resource.data.parent_a_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.parent_a_id == uid() &&
+        isValidBusBuddyMatch(request.resource.data);
+
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (resource.data.parent_a_id == uid() &&
+          request.resource.data.parent_a_id == uid() &&
+          createdAtUnchanged())
+      ) && isValidBusBuddyMatch(request.resource.data);
+
+      allow delete: if isSignedIn() && (
+        resource.data.parent_a_id == uid() ||
+        isAdmin()
+      );
+    }
+
+    // =========================================================================
+    // 12. handshake_requests/{docId} (+ contacts subcollection)
+    // =========================================================================
+    match /handshake_requests/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.requester_id == uid() ||
+        resource.data.responder_id == uid() ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isNotSuspended() &&
+        request.resource.data.requester_id == uid() &&
+        request.resource.data.requester_id != request.resource.data.responder_id &&
+        request.resource.data.get('status', 'requested') in ['requested', 'accepted_by_one'] &&
+        isValidHandshakeRequest(request.resource.data);
+
+      allow update: if isSignedIn() &&
+        isNotSuspended() &&
+        (isAdmin() || (
+          (resource.data.requester_id == uid() || resource.data.responder_id == uid()) &&
+          request.resource.data.requester_id == resource.data.requester_id &&
+          request.resource.data.responder_id == resource.data.responder_id &&
+          createdAtUnchanged()
+        )) &&
+        isValidHandshakeRequest(request.resource.data);
+
+      allow delete: if isAdmin();
+
+      match /contacts/{contactUserId} {
+        allow read: if isOwner(contactUserId) ||
+          isAdmin() ||
+          (isSignedIn() &&
+            hasHandshake(docId) &&
+            (handshakeData(docId).requester_id == uid() ||
+              handshakeData(docId).responder_id == uid()) &&
+            handshakeData(docId).get('status', '') == 'unlocked');
+
+        allow create, update: if isOwner(contactUserId) &&
+          isNotSuspended() &&
+          hasHandshake(docId) &&
+          (handshakeData(docId).requester_id == uid() ||
+            handshakeData(docId).responder_id == uid()) &&
+          isValidHandshakeContact(request.resource.data);
+
+        allow delete: if isOwner(contactUserId) || isAdmin();
+      }
+    }
+
+    // =========================================================================
+    // 13. Default Deny Catch-All
+    // =========================================================================
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

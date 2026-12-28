@@ -4,6 +4,7 @@
     "venues": "Venues & Halls",
     "childcare": "Childcare",
     "coop": "Time Banking",
+    "admin": "Admin",
     "login": "Sign In",
     "profile": "My Profile",
     "logout": "Sign Out",
@@ -42,17 +43,25 @@
     "noResultsHint": "Try adjusting your filters"
   },
   "home": {
+    "badge": "Serving Halton Region & GTA Telugu Community",
     "hero_title": "Your Telugu Community Hub",
-    "hero_subtitle": "Connect with trusted tradespeople, venues, and families in Halton Region & GTA",
+    "hero_subtitle": "Connect with trusted Telugu-speaking tradespeople, find culturally-aware community venues, and coordinate childcare — all within a secure, verified network in Milton, Oakville, Burlington & across the GTA.",
     "hero_cta_primary": "Find a Tradesperson",
     "hero_cta_secondary": "Browse Venues",
+    "cta_heading": "Join Your Telugu Community Today",
+    "cta_subtitle": "Verify your account and start connecting with trusted families in Halton.",
+    "cta_button": "Sign Up — Free, Secure, Private",
+    "cta_button_auth": "Explore Your Community",
     "section_directory": "Telugu-Speaking Tradespeople",
     "section_venues": "Community Halls & Venues",
     "section_childcare": "Trusted Childcare",
     "section_coop": "Time-Banking Co-op",
     "stats_members": "Community Members",
     "stats_tradespeople": "Trusted Tradespeople",
-    "stats_venues": "Verified Venues"
+    "stats_venues": "Verified Venues",
+    "modules_heading": "Everything Your Community Needs",
+    "modules_subtitle": "Purpose-built for Telugu families in Halton — culturally aware, privacy-first, community-trusted.",
+    "trust_heading": "Three Tiers of Verified Safety"
   },
   "auth": {
     "phone_label": "Canadian Mobile Number",
@@ -78,8 +87,10 @@
     "sort_rating": "Highest Rated",
     "sort_reviews": "Most Reviewed",
     "sort_distance": "Nearest",
+    "sort_newest": "Newest",
     "emergency_toggle": "Available for Emergency Bookings Today",
     "request_connect": "Request to Connect",
+    "list_service": "List Service",
     "categories": {
       "plumber": "Plumber",
       "electrician": "Electrician",
@@ -128,8 +139,8 @@
     "title": "Trusted Childcare",
     "subtitle": "Connect with VSC-verified sitters and community aunties in your neighbourhood",
     "tier3_required": "Childcare requires VSC verification",
-    "tier3_description": "To protect families, viewing and listing childcare requires an approved Halton Regional Police Service Vulnerable Sector Check.",
-    "upload_vsc": "Upload My VSC",
+    "tier3_description": "To protect families, listing childcare as VSC Verified requires an approved Halton Regional Police Service Vulnerable Sector Check.",
+    "upload_vsc": "Submit My VSC",
     "vsc_pending": "Your VSC is under review",
     "vsc_approved": "VSC Verified",
     "filter_type": "Provider Type",
@@ -137,6 +148,7 @@
     "filter_veg": "Pure Vegetarian Kitchen",
     "filter_peanut_free": "Peanut-Free Home",
     "filter_emergency": "Emergency Available",
+    "list_provider": "List as Provider",
     "provider_types": {
       "babysitter": "Babysitter",
       "nanny": "Nanny",
@@ -178,10 +190,30 @@
     "handshake_pending": "Awaiting their response",
     "handshake_unlocked": "Connected! Contact details revealed."
   },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your personal settings, trust tier, and connections.",
+    "tab_settings": "Profile Settings",
+    "tab_trust": "Circle of Trust",
+    "tab_connections": "Connections",
+    "tab_listings": "My Listings"
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "subtitle": "Platform metrics and community moderation tools.",
+    "access_denied": "Access Denied",
+    "tab_venues": "Pending Venues",
+    "tab_vsc": "VSC Verifications",
+    "tab_reviews": "Flagged Reviews",
+    "tab_members": "Members",
+    "tab_tips": "Pro-Tips"
+  },
   "offline": {
     "title": "You're Offline",
-    "subtitle": "Some content may be unavailable. We'll sync your data when you reconnect.",
-    "cached_content": "Cached Content",
-    "retry": "Reconnect"
+    "subtitle": "Some content may be unavailable. Your recently viewed listings are cached below, and actions will sync when you reconnect.",
+    "cached_content": "Cached Content Available",
+    "retry": "Try Again",
+    "go_home": "Go Home",
+    "banner": "You are currently offline. Changes will sync when your connection returns."
   }
 }
