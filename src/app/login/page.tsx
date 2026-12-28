@@ -317,19 +317,19 @@ function LoginForm() {
 
       {/* Logo */}
       <div className="text-center mb-8">
-        <Link href="/" className="inline-flex flex-col items-center gap-2">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-teal flex items-center justify-center shadow-glow-teal">
-            <span className="text-white font-heading font-bold text-2xl">T</span>
+        <Link href="/" className="inline-flex flex-col items-center gap-2.5">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white to-violet-200 flex items-center justify-center shadow-glow">
+            <span className="text-[#090912] font-heading font-extrabold text-2xl">T</span>
           </div>
-          <span className="font-heading font-bold text-text text-xl">TFC Community Portal</span>
+          <span className="font-heading font-bold text-white text-xl">TFC Community Portal</span>
         </Link>
       </div>
 
       {/* Card */}
-      <div className="bg-surface rounded-xl shadow-elevated border border-gray-100 overflow-hidden">
-        <div className="bg-gradient-teal px-6 py-5 text-white">
+      <div className="bg-gradient-card rounded-[24px] shadow-elevated border border-white/[0.1] overflow-hidden backdrop-blur-xl">
+        <div className="bg-gradient-assistant px-6 py-5 text-white">
           <div className="flex items-center gap-3 mb-1">
-            <ShieldCheck className="w-5 h-5 text-primary" aria-hidden="true" />
+            <ShieldCheck className="w-5 h-5 text-violet-200" aria-hidden="true" />
             <h1 className="font-heading font-bold text-xl text-white">
               {step === 'otp'
                 ? t('auth.verify_title')
@@ -367,7 +367,7 @@ function LoginForm() {
                 fullWidth
                 loading={loading}
                 onClick={handleGoogleLogin}
-                className="bg-white border-gray-200 text-text hover:bg-gray-50 hover:text-text"
+                className="bg-white/[0.06] border-white/15 text-white hover:bg-white/[0.12] hover:text-white"
               >
                 <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -406,18 +406,17 @@ function LoginForm() {
                 Continue with Phone
               </Button>
 
-              <div className="my-6 flex items-center gap-4 before:h-px before:flex-1 before:bg-gray-200 after:h-px after:flex-1 after:bg-gray-200">
-                <span className="text-xs text-text-muted uppercase tracking-wider font-semibold">OR</span>
+              <div className="my-6 flex items-center gap-4 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
+                <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">OR</span>
               </div>
 
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 fullWidth
                 loading={loading}
                 onClick={handleGuestLogin}
                 rightIcon={<UserCircle className="w-4 h-4" />}
-                className="border-primary/30 text-primary-dark hover:bg-primary/5 hover:text-primary-dark"
               >
                 Continue as Guest
               </Button>

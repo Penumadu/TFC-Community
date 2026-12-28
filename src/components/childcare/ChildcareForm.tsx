@@ -277,7 +277,7 @@ export default function ChildcareForm() {
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
                         selected
                           ? 'bg-secondary text-white border-secondary'
-                          : 'bg-surface text-text-muted border-gray-200 hover:border-secondary'
+                          : 'bg-surface text-text-muted border-white/[0.12] hover:border-secondary'
                       }`}
                     >
                       {day}
@@ -353,7 +353,7 @@ export default function ChildcareForm() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-gray-100 flex justify-end gap-3">
+          <div className="pt-4 border-t border-white/[0.08] flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => router.push('/childcare')}>
               Cancel
             </Button>

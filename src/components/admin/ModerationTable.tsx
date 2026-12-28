@@ -49,7 +49,7 @@ export default function ModerationTable({ venues, onUpdated }: ModerationTablePr
 
   if (venues.length === 0) {
     return (
-      <Card className="p-8 text-center bg-gray-50/50">
+      <Card className="p-8 text-center bg-white/[0.03]">
         <CheckCircle className="w-12 h-12 text-success mx-auto mb-3 opacity-60" />
         <h3 className="text-text font-medium text-lg">All Caught Up!</h3>
         <p className="text-text-muted text-sm mt-1">There are no pending venues to moderate.</p>
@@ -68,7 +68,7 @@ export default function ModerationTable({ venues, onUpdated }: ModerationTablePr
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100">
+              <tr className="bg-white/[0.04] border-b border-white/[0.08]">
                 <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">Venue</th>
                 <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">City</th>
                 <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider">Type</th>
@@ -76,9 +76,9 @@ export default function ModerationTable({ venues, onUpdated }: ModerationTablePr
                 <th className="px-6 py-4 text-xs font-semibold text-text-muted uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-white/[0.07]">
               {venues.map((venue) => (
-                <tr key={venue.id} className="hover:bg-gray-50/50 transition-colors">
+                <tr key={venue.id} className="hover:bg-white/[0.04] transition-colors">
                   <td className="px-6 py-4">
                     <Link
                       href={`/venues/${venue.id}`}

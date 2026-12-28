@@ -312,13 +312,13 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
         )}
 
         {item.description && (
-          <div className="mt-6 pt-6 border-t border-gray-100">
+          <div className="mt-6 pt-6 border-t border-white/[0.08]">
             <h2 className="font-heading font-bold text-lg text-text mb-2">About the Service</h2>
             <p className="text-text-muted leading-relaxed whitespace-pre-line">{item.description}</p>
           </div>
         )}
 
-        <div className="mt-6 pt-6 border-t border-gray-100 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-6 pt-6 border-t border-white/[0.08] grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-bg rounded-lg p-4">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted uppercase mb-1">
               <MapPin className="w-3.5 h-3.5 text-secondary" />
@@ -577,7 +577,7 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
                   Insured
                 </label>
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.08]">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)}>
                   Cancel
                 </Button>

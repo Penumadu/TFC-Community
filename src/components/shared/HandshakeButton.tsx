@@ -512,7 +512,7 @@ function HandshakeModal({
             </select>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-white/[0.08]">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>

@@ -4,7 +4,18 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
-import { Search, SlidersHorizontal, Star, Zap, Users, Globe, Plus } from 'lucide-react'
+import {
+  Search,
+  SlidersHorizontal,
+  Star,
+  Zap,
+  Users,
+  Globe,
+  Plus,
+  ArrowUpRight,
+  Sparkles,
+  HeartHandshake,
+} from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { offlineDB } from '@/lib/db/offline'
 import { useT } from '@/lib/i18n/LanguageContext'
@@ -19,6 +30,13 @@ import {
   type TradespersonWithProfile,
 } from '@/lib/types/domain'
 
+const AVATAR_RINGS = [
+  'ring-gradient-violet',
+  'ring-gradient-emerald',
+  'ring-gradient-amber',
+  'ring-gradient-cyan',
+]
+
 export default function DirectoryClient() {
   const searchParams = useSearchParams()
   const { locale, t } = useT()
@@ -27,6 +45,7 @@ export default function DirectoryClient() {
   const [proTips, setProTips] = useState<ProTip[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [filtersOpen, setFiltersOpen] = useState(true)
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '')
   const [category, setCategory] = useState(searchParams.get('category') ?? '')
@@ -83,7 +102,6 @@ export default function DirectoryClient() {
 
       setAllItems(enriched)
 
-      // Cache for offline viewing
       const now = Date.now()
       void offlineDB.tradespeople
         .bulkPut(
@@ -109,7 +127,6 @@ export default function DirectoryClient() {
         )
         .catch(() => {})
 
-      // Load pro tips (single-field query, sorted client-side to avoid composite index)
       const tipsSnap = await getDocs(
         query(collection(db, 'pro_tips'), where('is_active', '==', true))
       ).catch(() => null)
@@ -135,7 +152,6 @@ export default function DirectoryClient() {
       }
     } catch (err) {
       console.error('Failed to load directory:', err)
-      // Fallback to offline cache if available
       const cached = await offlineDB.tradespeople.toArray().catch(() => [])
       if (cached.length > 0) {
         setAllItems(
@@ -166,10 +182,10 @@ export default function DirectoryClient() {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       void loadData()
     }, 0)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [loadData])
 
   const filteredItems = useMemo(() => {
@@ -210,6 +226,15 @@ export default function DirectoryClient() {
     })
   }, [allItems, category, emergencyOnly, searchQuery, sortBy, teluguOnly, town, vouchedOnly])
 
+  const analytics = useMemo(() => {
+    const total = allItems.length
+    const teluguCount = allItems.filter((i) => i.speaks_telugu).length
+    const emergencyCount = allItems.filter((i) => i.emergency_24_7).length
+    const vouchedCount = allItems.filter((i) => i.community_vouched).length
+    const teluguPct = total > 0 ? Math.round((teluguCount / total) * 100) : 0
+    return { total, teluguCount, emergencyCount, vouchedCount, teluguPct }
+  }, [allItems])
+
   const categoryTips = useMemo(() => {
     if (!category) return []
     return proTips.filter((tip) => tip.category === category).slice(0, 3)
@@ -226,228 +251,410 @@ export default function DirectoryClient() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="section-title flex items-center gap-3">
-            <Users className="w-7 h-7 text-secondary" aria-hidden="true" />
-            {t('directory.title')}
-          </h1>
-          <p className="section-subtitle">
-            {t('directory.subtitle')}
-          </p>
-        </div>
-        <Link
-          href="/directory/new"
-          className="btn-primary self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          {t('directory.list_service')}
-        </Link>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-surface rounded-xl border border-gray-100 shadow-card p-5 mb-8">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-secondary" aria-hidden="true" />
-            <span className="font-semibold text-text text-sm">Filter &amp; Search</span>
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      {/* Main 2-Column Dashboard Layout matching Mockup */}
+      <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
+        {/* LEFT COLUMN — Manage Tradespeople + Card Grid */}
+        <div className="min-w-0">
+          {/* Top Action Bar */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="section-title">{t('directory.title')}</h1>
+              <p className="section-subtitle">{t('directory.subtitle')}</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                className="w-10 h-10 rounded-full bg-[#141524] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-violet-400/50 transition-colors cursor-pointer"
+                aria-label="Toggle filters"
+                title="Toggle filters"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+              </button>
+              <Link href="/directory/new" className="btn-primary h-10 px-5 text-sm shadow-glow">
+                <span className="w-5 h-5 rounded-full bg-white text-[#6D28D9] inline-flex items-center justify-center">
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                {t('directory.list_service')}
+              </Link>
+            </div>
           </div>
-          {(searchQuery || category || town || teluguOnly || emergencyOnly || vouchedOnly) && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-xs font-medium text-secondary hover:underline cursor-pointer"
-            >
-              Clear all
-            </button>
+
+          {/* Dark Glass Filter Bar */}
+          {filtersOpen && (
+            <Card className="p-4 sm:p-5 mb-6">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="relative">
+                  <Search
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="dir-search"
+                    name="q"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search name, trade, town..."
+                    className="input pl-10"
+                    aria-label="Search tradespeople"
+                  />
+                </div>
+
+                <select
+                  id="dir-category"
+                  name="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="input"
+                  aria-label="Filter by trade category"
+                >
+                  <option value="">All Trades</option>
+                  {TRADE_CATEGORIES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  id="dir-town"
+                  name="town"
+                  value={town}
+                  onChange={(e) => setTown(e.target.value)}
+                  className="input"
+                  aria-label="Filter by Halton town"
+                >
+                  <option value="">All Halton &amp; GTA</option>
+                  {HALTON_TOWNS.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  id="dir-sort"
+                  name="sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as 'rating' | 'reviews' | 'newest')}
+                  className="input"
+                  aria-label="Sort tradespeople"
+                >
+                  <option value="rating">Highest Rated</option>
+                  <option value="reviews">Most Reviewed</option>
+                  <option value="newest">Newest Listed</option>
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-white/[0.07]">
+                <div className="flex flex-wrap gap-5 items-center">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={teluguOnly}
+                      onChange={(e) => setTeluguOnly(e.target.checked)}
+                      className="w-4 h-4 accent-violet-500 rounded"
+                    />
+                    <Globe className="w-3.5 h-3.5 text-violet-400" aria-hidden="true" />
+                    <span className="text-sm font-medium text-slate-200">Speaks Telugu</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={emergencyOnly}
+                      onChange={(e) => setEmergencyOnly(e.target.checked)}
+                      className="w-4 h-4 accent-fuchsia-500 rounded"
+                    />
+                    <Zap className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                    <span className="text-sm font-medium text-slate-200">Emergency 24/7</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={vouchedOnly}
+                      onChange={(e) => setVouchedOnly(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-500 rounded"
+                    />
+                    <Star className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                    <span className="text-sm font-medium text-slate-200">Community Vouched</span>
+                  </label>
+                </div>
+
+                {(searchQuery || category || town || teluguOnly || emergencyOnly || vouchedOnly) && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="text-xs font-semibold text-violet-300 hover:text-white cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            </Card>
+          )}
+
+          {/* Pro-Tips */}
+          {categoryTips.length > 0 && (
+            <section className="mb-6" aria-labelledby="pro-tips-heading">
+              <h2
+                id="pro-tips-heading"
+                className="text-sm font-bold text-violet-300 mb-2.5 flex items-center gap-2"
+              >
+                <span aria-hidden="true">💡</span>
+                GTA Pro-Tips for {formatCategoryLabel(category)}
+              </h2>
+              <div className="space-y-2">
+                {categoryTips.map((tip) => (
+                  <ProTipCard key={tip.id} tip={tip} locale={locale} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Results Grid */}
+          {loading ? (
+            <DirectorySkeletons />
+          ) : error ? (
+            <div role="alert" className="text-center py-16 text-danger">
+              {error}
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <Card className="p-14 text-center">
+              <div className="w-16 h-16 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-slate-400" aria-hidden="true" />
+              </div>
+              <h2 className="font-heading font-bold text-xl text-white mb-2">No Results Found</h2>
+              <p className="text-slate-400 mb-6">
+                Try adjusting your filters or broadening your search area.
+              </p>
+              <button type="button" onClick={clearFilters} className="btn-outline">
+                Clear Filters
+              </button>
+            </Card>
+          ) : (
+            <div>
+              <p className="text-xs font-medium text-slate-400 mb-4">
+                {filteredItems.length} result{filteredItems.length !== 1 ? 's' : ''} found
+              </p>
+              <div
+                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                role="list"
+                aria-label="Tradesperson listings"
+              >
+                {filteredItems.map((item, idx) => (
+                  <TradespersonCard
+                    key={item.id}
+                    tradesperson={item}
+                    ringClass={AVATAR_RINGS[idx % AVATAR_RINGS.length]}
+                  />
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden="true" />
-            <input
-              id="dir-search"
-              name="q"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search name, trade, town..."
-              className="input pl-9"
-              aria-label="Search tradespeople"
-            />
+        {/* RIGHT SIDEBAR — Analytics & Quick Help (Mockup Signature) */}
+        <aside className="space-y-5" aria-label="Directory insights">
+          {/* Card 1: Coverage Overview with striped inactive bar */}
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-heading font-semibold text-white text-base">
+                Directory Overview
+              </h2>
+              <Link
+                href="/directory/new"
+                className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white"
+                aria-label="Add tradesperson"
+              >
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-2 mb-4">
+              <div
+                className="h-10 rounded-xl bg-gradient-to-r from-[#EC4899] via-[#A855F7] to-[#6366F1] shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all"
+                style={{ width: `${Math.max(analytics.teluguPct, 20)}%` }}
+              />
+              <div className="h-10 flex-1 rounded-xl bg-striped-track border border-white/[0.07]" />
+            </div>
+
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-2xl font-heading font-bold text-white">
+                  {analytics.teluguCount}
+                </div>
+                <div className="text-xs text-slate-400">Telugu-Speaking</div>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-heading font-bold text-white">
+                  {analytics.total}
+                </div>
+                <div className="text-xs text-slate-400">Total Active</div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Card 2: Trust & Availability Breakdown with dashed connectors */}
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-heading font-semibold text-white text-base">
+                Trust Breakdown
+              </h2>
+              <Link
+                href="/profile#trust"
+                className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white"
+                aria-label="View Circle of Trust"
+              >
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="h-10 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#A3E635]" />
+              <div className="h-10 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FACC15]" />
+              <div className="h-10 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399]" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 my-2">
+              <div className="flex justify-center">
+                <div className="h-5 border-l border-dashed border-fuchsia-400/50" />
+              </div>
+              <div className="flex justify-center">
+                <div className="h-5 border-l border-dashed border-amber-400/50" />
+              </div>
+              <div className="flex justify-center">
+                <div className="h-5 border-l border-dashed border-emerald-400/50" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div className="text-xl font-heading font-bold text-white">
+                  {analytics.vouchedCount}
+                </div>
+                <div className="text-[11px] text-slate-400">Vouched</div>
+              </div>
+              <div>
+                <div className="text-xl font-heading font-bold text-white">
+                  {analytics.emergencyCount}
+                </div>
+                <div className="text-[11px] text-slate-400">24/7 Pros</div>
+              </div>
+              <div>
+                <div className="text-xl font-heading font-bold text-white">
+                  {TRADE_CATEGORIES.length}
+                </div>
+                <div className="text-[11px] text-slate-400">Categories</div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Card 3: Glowing Purple Assistant / Quick Actions Card */}
+          <div className="rounded-[24px] p-5 bg-gradient-assistant border border-violet-300/25 shadow-[0_18px_48px_rgba(124,58,237,0.32)]">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
+                </div>
+                <h2 className="font-heading font-semibold text-white text-base">
+                  How can I help you?
+                </h2>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <button
+                type="button"
+                onClick={() => setEmergencyOnly((v) => !v)}
+                className="text-left p-3.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all cursor-pointer"
+              >
+                <Zap className="w-5 h-5 text-amber-300 mb-3" aria-hidden="true" />
+                <div className="font-semibold text-xs text-white">Emergency 24/7</div>
+                <div className="text-[11px] text-white/70 mt-0.5">Filter urgent pros</div>
+              </button>
+              <Link
+                href="/directory/new"
+                className="text-left p-3.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all"
+              >
+                <HeartHandshake className="w-5 h-5 text-emerald-300 mb-3" aria-hidden="true" />
+                <div className="font-semibold text-xs text-white">List a Service</div>
+                <div className="text-[11px] text-white/70 mt-0.5">Join directory</div>
+              </Link>
+            </div>
+
+            <div className="relative">
+              <input
+                id="dir-quick-search"
+                name="quick_q"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Quick search a trade..."
+                className="w-full pl-4 pr-11 py-2.5 rounded-full bg-black/25 border border-white/20 text-sm text-white placeholder:text-white/60 outline-none focus:border-white/50"
+                aria-label="Quick search tradespeople"
+              />
+              <span className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] flex items-center justify-center text-white pointer-events-none">
+                <Search className="w-3.5 h-3.5" />
+              </span>
+            </div>
           </div>
-
-          <select
-            id="dir-category"
-            name="category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="input"
-            aria-label="Filter by trade category"
-          >
-            <option value="">All Trades</option>
-            {TRADE_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            id="dir-town"
-            name="town"
-            value={town}
-            onChange={(e) => setTown(e.target.value)}
-            className="input"
-            aria-label="Filter by Halton town"
-          >
-            <option value="">All Halton &amp; GTA</option>
-            {HALTON_TOWNS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            id="dir-sort"
-            name="sort"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'rating' | 'reviews' | 'newest')}
-            className="input"
-            aria-label="Sort tradespeople"
-          >
-            <option value="rating">Highest Rated</option>
-            <option value="reviews">Most Reviewed</option>
-            <option value="newest">Newest Listed</option>
-          </select>
-        </div>
-
-        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-gray-100">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={teluguOnly}
-              onChange={(e) => setTeluguOnly(e.target.checked)}
-              className="w-4 h-4 accent-secondary rounded"
-            />
-            <Globe className="w-3.5 h-3.5 text-secondary" aria-hidden="true" />
-            <span className="text-sm font-medium text-text">Speaks Telugu</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={emergencyOnly}
-              onChange={(e) => setEmergencyOnly(e.target.checked)}
-              className="w-4 h-4 accent-danger rounded"
-            />
-            <Zap className="w-3.5 h-3.5 text-danger" aria-hidden="true" />
-            <span className="text-sm font-medium text-text">Emergency 24/7</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={vouchedOnly}
-              onChange={(e) => setVouchedOnly(e.target.checked)}
-              className="w-4 h-4 accent-success rounded"
-            />
-            <Star className="w-3.5 h-3.5 text-success" aria-hidden="true" />
-            <span className="text-sm font-medium text-text">Community Vouched</span>
-          </label>
-        </div>
+        </aside>
       </div>
-
-      {/* Pro-Tips */}
-      {categoryTips.length > 0 && (
-        <section className="mb-8" aria-labelledby="pro-tips-heading">
-          <h2 id="pro-tips-heading" className="text-base font-bold text-secondary mb-3 flex items-center gap-2">
-            <span aria-hidden="true">💡</span>
-            GTA Pro-Tips for {formatCategoryLabel(category)}
-          </h2>
-          <div className="space-y-2">
-            {categoryTips.map((tip) => (
-              <ProTipCard key={tip.id} tip={tip} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Results */}
-      {loading ? (
-        <DirectorySkeletons />
-      ) : error ? (
-        <div role="alert" className="text-center py-16 text-danger">
-          {error}
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-gray-400" aria-hidden="true" />
-          </div>
-          <h2 className="font-heading font-bold text-xl text-text mb-2">No Results Found</h2>
-          <p className="text-text-muted mb-6">
-            Try adjusting your filters or broadening your search area.
-          </p>
-          <button type="button" onClick={clearFilters} className="btn-outline">
-            Clear Filters
-          </button>
-        </div>
-      ) : (
-        <div>
-          <p className="text-sm text-text-muted mb-4">
-            {filteredItems.length} result{filteredItems.length !== 1 ? 's' : ''} found
-          </p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label="Tradesperson listings">
-            {filteredItems.map((item) => (
-              <TradespersonCard key={item.id} tradesperson={item} />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }
 
-function TradespersonCard({ tradesperson: t }: { tradesperson: TradespersonWithProfile }) {
+function TradespersonCard({
+  tradesperson: t,
+  ringClass,
+}: {
+  tradesperson: TradespersonWithProfile
+  ringClass: string
+}) {
   const profile = t.profiles
   const categoryLabel = formatCategoryLabel(t.category)
   const displayTitle = t.business_name || profile.display_name
+  const townLabel = profile.halton_town || t.service_area[0] || 'Halton'
+  const rateLabel = t.diagnostic_fee
+    ? `$${t.diagnostic_fee}`
+    : t.hourly_rate
+      ? `$${t.hourly_rate}/hr`
+      : 'Quote'
 
   return (
     <article role="listitem">
       <Link href={`/directory/${t.id}`} className="block group h-full">
-        <Card hover className="p-5 h-full flex flex-col">
-          <div className="flex items-start gap-3 mb-3">
-            <div
-              className="w-12 h-12 rounded-xl bg-gradient-teal flex items-center justify-center flex-shrink-0 text-white font-heading font-bold text-lg"
-              aria-hidden="true"
-            >
-              {displayTitle[0]?.toUpperCase() || 'T'}
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-heading font-bold text-text group-hover:text-secondary transition-colors truncate">
-                  {displayTitle}
-                </h3>
-                <StatusDot status={profile.availability} />
+        <Card hover className="p-5 h-full flex flex-col items-center text-center">
+          {/* Centered Gradient-Ring Avatar (Mockup Signature) */}
+          <div className="relative mb-3.5">
+            <div className={`w-16 h-16 rounded-full p-[3px] ${ringClass} group-hover:scale-105 transition-transform`}>
+              <div className="w-full h-full rounded-full bg-[#121321] flex items-center justify-center text-white font-heading font-bold text-xl">
+                {displayTitle[0]?.toUpperCase() || 'T'}
               </div>
-              <div className="text-sm text-text-muted">{categoryLabel}</div>
             </div>
+            <span className="absolute bottom-0.5 right-0.5 p-0.5 rounded-full bg-[#121321]">
+              <StatusDot status={profile.availability} />
+            </span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 mb-3">
+          <h3 className="font-heading font-bold text-base text-white group-hover:text-violet-300 transition-colors line-clamp-1">
+            {displayTitle}
+          </h3>
+          <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">
+            {categoryLabel} · {profile.display_name}
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-1.5 my-3">
             {t.speaks_telugu && (
               <Badge variant="teal" icon={<Globe className="w-3 h-3" />}>
-                Speaks Telugu
+                Telugu
               </Badge>
             )}
             {t.emergency_24_7 && (
               <Badge variant="orange" icon={<Zap className="w-3 h-3" />}>
-                Emergency 24/7
+                24/7
               </Badge>
             )}
             {t.community_vouched && <VouchedBadge />}
@@ -458,28 +665,30 @@ function TradespersonCard({ tradesperson: t }: { tradesperson: TradespersonWithP
               rating={t.avg_rating}
               reviewCount={t.total_reviews}
               size="sm"
-              className="mb-3"
+              className="mb-3 justify-center"
             />
           )}
 
-          {t.description && (
-            <p className="text-sm text-text-muted line-clamp-2 mb-3">{t.description}</p>
-          )}
-
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100 text-xs text-text-muted">
-            <span className="truncate">
-              {profile.location_label ||
-                profile.halton_town ||
-                t.service_area[0] ||
-                'Halton Region'}
-            </span>
-            {(t.diagnostic_fee || t.hourly_rate) && (
-              <span className="font-medium text-text ml-2 whitespace-nowrap">
-                {t.diagnostic_fee
-                  ? `From $${t.diagnostic_fee}`
-                  : `$${t.hourly_rate}/hr`}
-              </span>
-            )}
+          {/* 3-Column Bottom Meta Row (Mockup Signature) */}
+          <div className="grid grid-cols-3 gap-2 w-full mt-auto pt-3.5 border-t border-white/[0.07] text-center">
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-500">Town</div>
+              <div className="text-xs font-semibold text-slate-200 truncate mt-0.5">
+                {townLabel}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-500">Trade</div>
+              <div className="text-xs font-semibold text-slate-200 truncate mt-0.5">
+                {categoryLabel}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-500">Rate</div>
+              <div className="text-xs font-semibold text-violet-300 truncate mt-0.5">
+                {rateLabel}
+              </div>
+            </div>
           </div>
         </Card>
       </Link>
@@ -499,22 +708,22 @@ export function ProTipCard({ tip, locale }: { tip: ProTip; locale: string }) {
   const body = locale === 'te' && tip.body_te ? tip.body_te : tip.body_en
 
   return (
-    <details className="group bg-primary/5 border border-primary/20 rounded-lg overflow-hidden">
-      <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none select-none hover:bg-primary/10 transition-colors">
+    <details className="group bg-violet-500/10 border border-violet-400/25 rounded-2xl overflow-hidden">
+      <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none select-none hover:bg-violet-500/15 transition-colors">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-primary-dark bg-primary/15 px-2 py-0.5 rounded-full">
+          <span className="text-xs font-semibold text-violet-200 bg-violet-500/25 px-2.5 py-0.5 rounded-full">
             {tipTypeLabel[tip.tip_type] ?? '💡 Pro Tip'}
           </span>
-          <span className="font-semibold text-text text-sm">{title}</span>
+          <span className="font-semibold text-white text-sm">{title}</span>
           {tip.gta_avg_rate && (
-            <span className="text-xs text-text-muted ml-1">~${tip.gta_avg_rate}</span>
+            <span className="text-xs text-slate-400 ml-1">~${tip.gta_avg_rate}</span>
           )}
         </div>
-        <span className="text-text-muted text-xs group-open:rotate-180 transition-transform" aria-hidden="true">
+        <span className="text-slate-400 text-xs group-open:rotate-180 transition-transform" aria-hidden="true">
           ▼
         </span>
       </summary>
-      <div className="px-4 pb-4 pt-2 text-sm text-text-muted whitespace-pre-line leading-relaxed border-t border-primary/10">
+      <div className="px-4 pb-4 pt-2 text-sm text-slate-300 whitespace-pre-line leading-relaxed border-t border-white/[0.08]">
         {body}
       </div>
     </details>
@@ -525,17 +734,12 @@ function DirectorySkeletons() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading...">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="bg-surface rounded-card border border-gray-100 p-5 shadow-card">
-          <div className="flex gap-3 mb-3">
-            <Skeleton className="w-12 h-12 rounded-xl" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-            </div>
-          </div>
-          <Skeleton lines={3} className="mb-3" />
-          <Skeleton className="h-3 w-2/3" />
-        </div>
+        <Card key={i} className="p-5 flex flex-col items-center">
+          <Skeleton className="w-16 h-16 rounded-full mb-3" />
+          <Skeleton className="h-4 w-2/3 mb-2" />
+          <Skeleton className="h-3 w-1/2 mb-4" />
+          <Skeleton className="h-8 w-full mt-2" />
+        </Card>
       ))}
     </div>
   )

@@ -397,7 +397,7 @@ export default function VenueForm() {
             ))}
           </div>
 
-          <div className="pt-4 border-t border-gray-100 flex justify-end gap-3">
+          <div className="pt-4 border-t border-white/[0.08] flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => router.push('/venues')}>
               Cancel
             </Button>

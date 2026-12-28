@@ -463,7 +463,7 @@ export default function AdminDashboardClient() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200">
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-white/[0.12]">
         {[
           { id: 'venues' as const, label: `${t('admin.tab_venues')} (${pendingVenues.length})`, icon: Building2 },
           { id: 'vsc' as const, label: `${t('admin.tab_vsc')} (${pendingVscCount})`, icon: ShieldCheck },
@@ -523,7 +523,7 @@ export default function AdminDashboardClient() {
                         )}
                       </div>
                       <p className="text-sm text-text mt-1">
-                        Ref: <code className="bg-gray-100 px-1.5 py-0.5 rounded">{sub.reference_number}</code> · {sub.issuing_agency}
+                        Ref: <code className="bg-white/[0.06] px-1.5 py-0.5 rounded">{sub.reference_number}</code> · {sub.issuing_agency}
                       </p>
                       <p className="text-xs text-text-muted mt-1">
                         Issued {formatShortDate(sub.issue_date)} · Expires {formatShortDate(sub.expiry_date)} · Submitted {formatShortDate(sub.submitted_at)}
@@ -617,7 +617,7 @@ export default function AdminDashboardClient() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-gray-50 border-b border-gray-100">
+                      <tr className="bg-white/[0.04] border-b border-white/[0.08]">
                         <th className="px-5 py-3 text-xs font-semibold text-text-muted uppercase">Member</th>
                         <th className="px-5 py-3 text-xs font-semibold text-text-muted uppercase">Town</th>
                         <th className="px-5 py-3 text-xs font-semibold text-text-muted uppercase">Tier</th>
@@ -625,9 +625,9 @@ export default function AdminDashboardClient() {
                         <th className="px-5 py-3 text-xs font-semibold text-text-muted uppercase text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-white/[0.07]">
                       {filteredMembers.map((m) => (
-                        <tr key={m.id} className="hover:bg-gray-50/50">
+                        <tr key={m.id} className="hover:bg-white/[0.04]">
                           <td className="px-5 py-3 font-medium text-text">{m.display_name}</td>
                           <td className="px-5 py-3 text-sm text-text-muted">{m.halton_town || '—'}</td>
                           <td className="px-5 py-3">

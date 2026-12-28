@@ -66,7 +66,7 @@ export default function OfflinePage() {
           </Link>
         </div>
 
-        <div className="bg-surface rounded-card border border-gray-100 p-5 text-left shadow-card">
+        <div className="bg-gradient-card rounded-card border border-white/[0.08] p-5 text-left shadow-card">
           <h2 className="font-semibold text-text mb-3 text-sm">
             {t('offline.cached_content')}
           </h2>
@@ -117,7 +117,7 @@ export default function OfflinePage() {
             </ul>
           )}
 
-          <p className="text-xs text-text-muted mt-3 border-t border-gray-100 pt-3">
+          <p className="text-xs text-text-muted mt-3 border-t border-white/[0.08] pt-3">
             Any actions you take while offline will be queued and synced automatically when you reconnect.
           </p>
         </div>

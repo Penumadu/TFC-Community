@@ -190,15 +190,15 @@ export default function VenueDetailClient({ id }: { id: string }) {
             <MapPin className="w-16 h-16 text-white/40" aria-hidden="true" />
           )}
           <div className="absolute top-4 left-4 flex gap-2">
-            <Badge variant="teal" className="bg-white/95 text-secondary border-none">
+            <Badge variant="teal" className="bg-[#090A14]/85 backdrop-blur-md border-white/15 text-violet-200">
               {venue.city}
             </Badge>
             {venue.admin_verified ? (
-              <Badge variant="green" icon={<ShieldCheck className="w-3 h-3" />} className="bg-white/95">
+              <Badge variant="green" icon={<ShieldCheck className="w-3 h-3" />} className="bg-[#090A14]/85 backdrop-blur-md">
                 Admin Verified
               </Badge>
             ) : (
-              <Badge variant="orange" icon={<Clock className="w-3 h-3" />} className="bg-white/95">
+              <Badge variant="orange" icon={<Clock className="w-3 h-3" />} className="bg-[#090A14]/85 backdrop-blur-md">
                 Pending Verification
               </Badge>
             )}
@@ -299,7 +299,7 @@ export default function VenueDetailClient({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="border-t border-gray-100 pt-6 mb-6">
+          <div className="border-t border-white/[0.08] pt-6 mb-6">
             <h2 className="font-heading font-bold text-lg text-text mb-4">
               Event &amp; Cultural Amenities Checklist
             </h2>
@@ -330,7 +330,7 @@ export default function VenueDetailClient({ id }: { id: string }) {
           )}
 
           {(venue.contact_phone || venue.contact_email) && (
-            <div className="border-t border-gray-100 pt-6 flex flex-wrap gap-4 text-sm">
+            <div className="border-t border-white/[0.08] pt-6 flex flex-wrap gap-4 text-sm">
               {venue.contact_phone && (
                 <a
                   href={`tel:${venue.contact_phone}`}
@@ -528,7 +528,7 @@ export default function VenueDetailClient({ id }: { id: string }) {
                   onChange={(e) => setEditForm((p) => ({ ...p, website_url: e.target.value }))}
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.08]">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)}>
                   Cancel
                 </Button>
