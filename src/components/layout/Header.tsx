@@ -6,6 +6,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { clsx } from 'clsx'
 import { useAuth } from '@/lib/auth/AuthContext'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { useChat } from '@/components/chat/ChatContext'
 import {
   Menu,
   X,
@@ -20,6 +21,7 @@ import {
   ShieldAlert,
   LogOut,
   Home,
+  Sparkles,
 } from 'lucide-react'
 
 const navItems = [
@@ -45,6 +47,7 @@ export default function Header({
   const pathname = usePathname()
   const { user, profile, signOutUser } = useAuth()
   const { locale, dict, toggleLanguage, isLoading: langLoading } = useLanguage()
+  const { openChat } = useChat()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -153,6 +156,18 @@ export default function Header({
 
           {/* Right Circular Icon Utility Controls */}
           <div className="flex items-center gap-2">
+            {/* Ask TFC AI Quick Trigger */}
+            <button
+              type="button"
+              onClick={() => openChat()}
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/45 text-xs font-semibold hover:bg-violet-500/35 hover:text-white transition-all cursor-pointer shadow-[0_0_14px_rgba(139,92,246,0.22)]"
+              aria-label="Ask TFC AI Assistant"
+              title="Ask TFC AI (⌘K)"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" />
+              <span className="hidden lg:inline">{locale === 'te' ? 'AI అడగండి' : 'Ask AI'}</span>
+            </button>
+
             {/* Language Toggle */}
             <button
               type="button"

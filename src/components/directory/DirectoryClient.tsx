@@ -19,6 +19,7 @@ import {
 import { db } from '@/lib/firebase/client'
 import { offlineDB } from '@/lib/db/offline'
 import { useT } from '@/lib/i18n/LanguageContext'
+import { useChat } from '@/components/chat/ChatContext'
 import { Badge, Card, Skeleton, StarRating, StatusDot, VouchedBadge } from '@/components/ui/index'
 import {
   HALTON_TOWNS,
@@ -40,6 +41,8 @@ const AVATAR_RINGS = [
 export default function DirectoryClient() {
   const searchParams = useSearchParams()
   const { locale, t } = useT()
+  const { openChat } = useChat()
+  const [aiQuickInput, setAiQuickInput] = useState('')
 
   const [allItems, setAllItems] = useState<TradespersonWithProfile[]>([])
   const [proTips, setProTips] = useState<ProTip[]>([])
@@ -584,21 +587,38 @@ export default function DirectoryClient() {
               </Link>
             </div>
 
-            <div className="relative">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const q = aiQuickInput.trim()
+                if (q) {
+                  openChat(q, 'all')
+                  setAiQuickInput('')
+                } else {
+                  openChat(undefined, 'directory')
+                }
+              }}
+              className="relative"
+            >
               <input
                 id="dir-quick-search"
                 name="quick_q"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Quick search a trade..."
-                className="w-full pl-4 pr-11 py-2.5 rounded-full bg-black/25 border border-white/20 text-sm text-white placeholder:text-white/60 outline-none focus:border-white/50"
-                aria-label="Quick search tradespeople"
+                type="text"
+                value={aiQuickInput}
+                onChange={(e) => setAiQuickInput(e.target.value)}
+                placeholder="Ask TFC AI anything..."
+                className="w-full pl-4 pr-11 py-2.5 rounded-full bg-black/25 border border-white/20 text-sm text-white placeholder:text-white/65 outline-none focus:border-white/50"
+                aria-label="Ask TFC AI anything"
               />
-              <span className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] flex items-center justify-center text-white pointer-events-none">
-                <Search className="w-3.5 h-3.5" />
-              </span>
-            </div>
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] flex items-center justify-center text-white hover:brightness-110 transition-all cursor-pointer"
+                aria-label="Ask TFC AI"
+                title="Ask TFC AI"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+              </button>
+            </form>
           </div>
         </aside>
       </div>

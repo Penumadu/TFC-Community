@@ -3,6 +3,8 @@ import './globals.css'
 import { AuthProvider } from '@/lib/auth/AuthContext'
 import { LanguageProvider } from '@/lib/i18n/LanguageContext'
 import OfflineSyncManager from '@/components/pwa/OfflineSyncManager'
+import { ChatProvider } from '@/components/chat/ChatContext'
+import AIChatWidget from '@/components/chat/AIChatWidget'
 
 export const metadata: Metadata = {
   title: {
@@ -80,10 +82,13 @@ export default function RootLayout({
       <body className="min-h-dvh bg-bg font-sans antialiased">
         <AuthProvider>
           <LanguageProvider>
-            <OfflineSyncManager />
-            <div id="app-root" className="flex flex-col min-h-dvh">
-              {children}
-            </div>
+            <ChatProvider>
+              <OfflineSyncManager />
+              <div id="app-root" className="flex flex-col min-h-dvh">
+                {children}
+              </div>
+              <AIChatWidget />
+            </ChatProvider>
           </LanguageProvider>
         </AuthProvider>
         <script
