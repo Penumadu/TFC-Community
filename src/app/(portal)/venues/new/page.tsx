@@ -1,7 +1,7 @@
 import VenueForm from '@/components/venues/VenueForm'
 
 export const metadata = {
-  title: 'Submit Venue - TFC Community Portal',
+  title: 'Suggest a Venue',
   description: 'Suggest a new venue for the Halton/GTA Telugu community.',
 }
 

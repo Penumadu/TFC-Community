@@ -87,46 +87,48 @@
   }
 }
 
-/* ─── Base Styles ─────────────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; }
+/* ─── Base Styles (must live in @layer base so Tailwind utilities override) ── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
 
-html {
-  font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.65;
-  color: var(--color-text);
-  background-color: var(--color-bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
-}
+  html {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
 
-body { min-height: 100dvh; background-color: var(--color-bg); }
+  body { min-height: 100dvh; background-color: var(--color-bg); }
 
-:lang(te) {
-  font-family: var(--font-telugu);
-  line-height: 1.85;
-  letter-spacing: 0.01em;
-}
+  :lang(te) {
+    font-family: var(--font-telugu);
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--color-text);
-}
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
 
-a {
-  color: var(--color-secondary-light);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-a:hover { color: var(--color-secondary); }
+  a {
+    color: var(--color-secondary-light);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  a:hover { color: var(--color-secondary); }
 
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
 }
 
 /* ─── Component Classes ───────────────────────────────────────────────────── */

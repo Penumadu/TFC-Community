@@ -1,7 +1,7 @@
 import ProfileClient from '@/components/profile/ProfileClient'
 
 export const metadata = {
-  title: 'My Profile | TFC Community Portal',
+  title: 'My Profile',
   description: 'Manage your personal profile, Circle of Trust verification, and connections.',
 }
 

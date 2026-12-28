@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { formatShortDate, recalculateCoopBalances } from '@/lib/firebase/firestore-helpers'
 import { enqueueSyncAction } from '@/lib/db/offline'
 import Button from '@/components/ui/Button'
@@ -45,6 +46,7 @@ import {
 
 export default function CoopClient() {
   const { user, profile } = useAuth()
+  const { t } = useT()
   const [activeTab, setActiveTab] = useState<'banking' | 'bus'>('banking')
 
   // Time banking state
@@ -326,10 +328,10 @@ export default function CoopClient() {
         <div>
           <h1 className="section-title flex items-center gap-3">
             <Clock className="w-7 h-7 text-secondary" aria-hidden="true" />
-            Co-op Time Banking &amp; School Buddy
+            {t('coop.title')}
           </h1>
           <p className="section-subtitle">
-            Trade childcare hours (1 hr earned = 1 hr spent) and coordinate Halton school runs.
+            {t('coop.subtitle')}
           </p>
         </div>
 
@@ -339,7 +341,7 @@ export default function CoopClient() {
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setLogModalOpen(true)}
           >
-            Log Hours
+            {t('coop.log_hours')}
           </Button>
         ) : (
           <Button
@@ -347,7 +349,7 @@ export default function CoopClient() {
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setBusModalOpen(true)}
           >
-            Post Bus Buddy
+            {t('coop.find_buddy')}
           </Button>
         )}
       </div>
@@ -548,17 +550,23 @@ export default function CoopClient() {
             <div className="sm:col-span-2 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
               <input
+                id="bus-search"
+                name="bus_q"
                 type="search"
                 className="input pl-9"
                 placeholder="Search school name or neighbourhood..."
                 value={busSearch}
                 onChange={(e) => setBusSearch(e.target.value)}
+                aria-label="Search school bus buddy listings"
               />
             </div>
             <select
+              id="bus-board-filter"
+              name="school_board"
               className="input"
               value={busFilterBoard}
               onChange={(e) => setBusFilterBoard(e.target.value)}
+              aria-label="Filter by school board"
             >
               <option value="">All School Boards</option>
               {SCHOOL_BOARDS.map((b) => (
@@ -658,6 +666,7 @@ export default function CoopClient() {
                 type="button"
                 onClick={() => setLogModalOpen(false)}
                 className="p-1 rounded hover:bg-white/20 text-white cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -774,6 +783,7 @@ export default function CoopClient() {
                 type="button"
                 onClick={() => setBusModalOpen(false)}
                 className="p-1 rounded hover:bg-white/20 text-white cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>

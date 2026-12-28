@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { WifiOff, X } from 'lucide-react'
-import { addDoc, collection, doc, setDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from '@/lib/firebase/client'
 import { processSyncQueue, type SyncQueueItem } from '@/lib/db/offline'
 import { recalculateEntityRating } from '@/lib/firebase/firestore-helpers'
@@ -45,21 +45,22 @@ export default function OfflineSyncManager() {
           const entityIdField = String(p.entityIdField)
           const entityId = String(p.entityId)
           const reviewId = `${entityId}_${user.uid}`
-          await setDoc(
-            doc(db, reviewsCollection, reviewId),
-            {
-              [entityIdField]: entityId,
-              reviewer_id: user.uid,
-              rating: Number(p.rating),
-              title: typeof p.title === 'string' ? p.title : null,
-              body: typeof p.body === 'string' ? p.body : null,
-              is_flagged: false,
-              is_approved: true,
-              created_at: new Date(item.created_at).toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-            { merge: true }
-          )
+          const reviewRef = doc(db, reviewsCollection, reviewId)
+          const existingSnap = await getDoc(reviewRef).catch(() => null)
+          const reviewData: Record<string, unknown> = {
+            [entityIdField]: entityId,
+            reviewer_id: user.uid,
+            rating: Number(p.rating),
+            title: typeof p.title === 'string' ? p.title : null,
+            body: typeof p.body === 'string' ? p.body : null,
+            is_flagged: false,
+            is_approved: true,
+            updated_at: new Date().toISOString(),
+          }
+          if (!existingSnap?.exists()) {
+            reviewData.created_at = new Date(item.created_at).toISOString()
+          }
+          await setDoc(reviewRef, reviewData, { merge: true })
           await recalculateEntityRating(entityCollection, reviewsCollection, entityId)
         } else if (item.action === 'availability_toggle') {
           await updateDoc(doc(db, 'profiles', user.uid), {

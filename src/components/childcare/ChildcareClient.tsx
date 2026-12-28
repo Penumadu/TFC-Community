@@ -7,6 +7,7 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { Search, SlidersHorizontal, ShieldCheck, Heart, Baby, Clock, Plus } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { Badge, Card, Skeleton, StarRating, StatusDot, VscBadge } from '@/components/ui/index'
 import {
   PROVIDER_TYPES,
@@ -19,6 +20,7 @@ import {
 export default function ChildcareClient() {
   const searchParams = useSearchParams()
   const { profile: myProfile } = useAuth()
+  const { t } = useT()
 
   const [allProviders, setAllProviders] = useState<ChildcareProviderWithProfile[]>([])
   const [loading, setLoading] = useState(true)
@@ -146,15 +148,15 @@ export default function ChildcareClient() {
         <div>
           <h1 className="section-title flex items-center gap-3">
             <Baby className="w-7 h-7 text-secondary" aria-hidden="true" />
-            Childcare Network
+            {t('childcare.title')}
           </h1>
           <p className="section-subtitle">
-            Find trusted, VSC-verified babysitters, nannies, and community aunties.
+            {t('childcare.subtitle')}
           </p>
         </div>
         <Link href="/childcare/new" className="btn-primary self-start sm:self-auto">
           <Plus className="w-4 h-4" aria-hidden="true" />
-          List as Provider
+          {t('childcare.list_provider')}
         </Link>
       </div>
 
@@ -198,6 +200,8 @@ export default function ChildcareClient() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden="true" />
             <input
+              id="cc-search"
+              name="q"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -208,6 +212,8 @@ export default function ChildcareClient() {
           </div>
 
           <select
+            id="cc-type"
+            name="type"
             value={providerType}
             onChange={(e) => setProviderType(e.target.value)}
             className="input"
@@ -222,6 +228,8 @@ export default function ChildcareClient() {
           </select>
 
           <select
+            id="cc-sort"
+            name="sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'vsc_rating' | 'rating' | 'rate_low')}
             className="input"

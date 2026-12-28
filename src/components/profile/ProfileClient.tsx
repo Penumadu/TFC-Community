@@ -25,13 +25,21 @@ import {
   Mail,
   ShieldAlert,
   UserCheck,
+  Bookmark,
+  Trash2,
 } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { checkAndPromoteTier2, formatShortDate } from '@/lib/firebase/firestore-helpers'
 import Button from '@/components/ui/Button'
 import { Badge, Card, Skeleton, VscBadge } from '@/components/ui/index'
 import ProfileForm from '@/components/profile/ProfileForm'
+import {
+  loadSavedBookmarks,
+  removeSavedBookmark,
+  type SavedBookmark,
+} from '@/components/shared/SaveShareButtons'
 import {
   getTierLabel,
   normalizeChildcareProvider,
@@ -53,6 +61,7 @@ type Tab = 'settings' | 'trust' | 'connections' | 'listings'
 
 export default function ProfileClient() {
   const { user, profile, refreshProfile } = useAuth()
+  const { t } = useT()
   const [activeTab, setActiveTab] = useState<Tab>('settings')
 
   // Trust state
@@ -72,10 +81,11 @@ export default function ProfileClient() {
   // Handshakes state
   const [handshakes, setHandshakes] = useState<(HandshakeRequest & { other_name?: string; unlocked_contact?: HandshakeContact | null })[]>([])
 
-  // My listings state
+  // My listings & bookmarks state
   const [myTrades, setMyTrades] = useState<Tradesperson[]>([])
   const [myChildcare, setMyChildcare] = useState<ChildcareProvider[]>([])
   const [myVenues, setMyVenues] = useState<Venue[]>([])
+  const [bookmarks, setBookmarks] = useState<SavedBookmark[]>([])
 
   const [loadingExtra, setLoadingExtra] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -204,6 +214,7 @@ export default function ProfileClient() {
       setMyTrades((tradesSnap?.docs ?? []).map((d) => normalizeTradesperson(d.id, d.data())))
       setMyChildcare((ccSnap?.docs ?? []).map((d) => normalizeChildcareProvider(d.id, d.data())))
       setMyVenues((venuesSnap?.docs ?? []).map((d) => normalizeVenue(d.id, d.data())))
+      setBookmarks(await loadSavedBookmarks().catch(() => []))
     } catch (err) {
       console.error('Profile extra data error:', err)
     } finally {
@@ -400,9 +411,9 @@ export default function ProfileClient() {
     <div className="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading font-bold text-3xl text-text">My Profile</h1>
+          <h1 className="font-heading font-bold text-3xl text-text">{t('profile.title')}</h1>
           <p className="text-text-muted mt-1">
-            Manage your settings, Circle of Trust verification, connections, and listings.
+            {t('profile.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -425,14 +436,14 @@ export default function ProfileClient() {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200">
         {[
-          { id: 'settings' as const, label: 'Profile Settings', icon: UserCheck },
-          { id: 'trust' as const, label: 'Circle of Trust', icon: ShieldCheck },
+          { id: 'settings' as const, label: t('profile.tab_settings'), icon: UserCheck },
+          { id: 'trust' as const, label: t('profile.tab_trust'), icon: ShieldCheck },
           {
             id: 'connections' as const,
-            label: `Connections${pendingActionHandshakes > 0 ? ` (${pendingActionHandshakes})` : ''}`,
+            label: `${t('profile.tab_connections')}${pendingActionHandshakes > 0 ? ` (${pendingActionHandshakes})` : ''}`,
             icon: Handshake,
           },
-          { id: 'listings' as const, label: 'My Listings', icon: Briefcase },
+          { id: 'listings' as const, label: `${t('profile.tab_listings')} & Saved`, icon: Briefcase },
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -866,76 +877,118 @@ export default function ProfileClient() {
       )}
 
       {activeTab === 'listings' && (
-        <div className="grid md:grid-cols-3 gap-6">
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-bold text-text">Trades ({myTrades.length})</h3>
-              <Link href="/directory/new" className="text-xs font-semibold text-secondary hover:underline">
-                + Add
-              </Link>
-            </div>
-            {myTrades.length === 0 ? (
-              <p className="text-sm text-text-muted">No trade listings yet.</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {myTrades.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-2">
-                    <Link href={`/directory/${t.id}`} className="truncate font-medium hover:underline">
-                      {t.business_name || t.category}
-                    </Link>
-                    <Badge variant={t.is_active ? 'green' : 'gray'}>
-                      {t.is_active ? 'Active' : 'Paused'}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+        <div className="space-y-6">
+          <div className="grid md:grid-cols-3 gap-6">
+            <Card className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-heading font-bold text-text">Trades ({myTrades.length})</h3>
+                <Link href="/directory/new" className="text-xs font-semibold text-secondary hover:underline">
+                  + Add
+                </Link>
+              </div>
+              {myTrades.length === 0 ? (
+                <p className="text-sm text-text-muted">No trade listings yet.</p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {myTrades.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2">
+                      <Link href={`/directory/${t.id}`} className="truncate font-medium hover:underline">
+                        {t.business_name || t.category}
+                      </Link>
+                      <Badge variant={t.is_active ? 'green' : 'gray'}>
+                        {t.is_active ? 'Active' : 'Paused'}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
 
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-bold text-text">Childcare ({myChildcare.length})</h3>
-              <Link href="/childcare/new" className="text-xs font-semibold text-secondary hover:underline">
-                + Add
-              </Link>
-            </div>
-            {myChildcare.length === 0 ? (
-              <p className="text-sm text-text-muted">No childcare listings yet.</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {myChildcare.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between gap-2">
-                    <Link href={`/childcare/${c.id}`} className="truncate font-medium hover:underline">
-                      {c.provider_type}
-                    </Link>
-                    <Badge variant={c.vsc_verified ? 'gold' : 'gray'}>
-                      {c.vsc_verified ? 'VSC' : 'Standard'}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+            <Card className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-heading font-bold text-text">Childcare ({myChildcare.length})</h3>
+                <Link href="/childcare/new" className="text-xs font-semibold text-secondary hover:underline">
+                  + Add
+                </Link>
+              </div>
+              {myChildcare.length === 0 ? (
+                <p className="text-sm text-text-muted">No childcare listings yet.</p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {myChildcare.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-2">
+                      <Link href={`/childcare/${c.id}`} className="truncate font-medium hover:underline">
+                        {c.provider_type}
+                      </Link>
+                      <Badge variant={c.vsc_verified ? 'gold' : 'gray'}>
+                        {c.vsc_verified ? 'VSC' : 'Standard'}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
 
+            <Card className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-heading font-bold text-text">Venues ({myVenues.length})</h3>
+                <Link href="/venues/new" className="text-xs font-semibold text-secondary hover:underline">
+                  + Suggest
+                </Link>
+              </div>
+              {myVenues.length === 0 ? (
+                <p className="text-sm text-text-muted">No venues submitted yet.</p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {myVenues.map((v) => (
+                    <li key={v.id} className="flex items-center justify-between gap-2">
+                      <Link href={`/venues/${v.id}`} className="truncate font-medium hover:underline">
+                        {v.name}
+                      </Link>
+                      <Badge variant={v.admin_verified ? 'green' : 'orange'}>
+                        {v.admin_verified ? 'Verified' : 'Pending'}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+
+          {/* Saved Bookmarks */}
           <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-heading font-bold text-text">Venues ({myVenues.length})</h3>
-              <Link href="/venues/new" className="text-xs font-semibold text-secondary hover:underline">
-                + Suggest
-              </Link>
-            </div>
-            {myVenues.length === 0 ? (
-              <p className="text-sm text-text-muted">No venues submitted yet.</p>
+            <h3 className="font-heading font-bold text-text flex items-center gap-2 mb-3">
+              <Bookmark className="w-4 h-4 text-secondary" />
+              Saved Bookmarks ({bookmarks.length})
+            </h3>
+            {bookmarks.length === 0 ? (
+              <p className="text-sm text-text-muted">
+                Tap &ldquo;Save&rdquo; on any tradesperson, venue, or childcare provider to bookmark them here for quick access (even offline).
+              </p>
             ) : (
-              <ul className="space-y-2 text-sm">
-                {myVenues.map((v) => (
-                  <li key={v.id} className="flex items-center justify-between gap-2">
-                    <Link href={`/venues/${v.id}`} className="truncate font-medium hover:underline">
-                      {v.name}
-                    </Link>
-                    <Badge variant={v.admin_verified ? 'green' : 'orange'}>
-                      {v.admin_verified ? 'Verified' : 'Pending'}
-                    </Badge>
+              <ul className="divide-y divide-gray-100">
+                {bookmarks.map((b) => (
+                  <li key={`${b.type}-${b.id}`} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={b.href} className="font-medium text-sm text-text hover:text-secondary hover:underline block truncate">
+                        {b.title}
+                      </Link>
+                      {b.subtitle && <span className="text-xs text-text-muted">{b.subtitle}</span>}
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <Badge variant="teal">{b.type}</Badge>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const next = await removeSavedBookmark(b.type, b.id)
+                          setBookmarks(next)
+                        }}
+                        className="p-1 text-text-muted hover:text-danger cursor-pointer"
+                        aria-label={`Remove ${b.title} from bookmarks`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

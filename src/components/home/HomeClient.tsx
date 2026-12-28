@@ -1,6 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { collection, getCountFromServer, query, where } from 'firebase/firestore'
+import { db, isFirebaseConfigured } from '@/lib/firebase/client'
 import {
   Users,
   Building2,
@@ -31,6 +34,35 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
   const { t } = useT()
   const { user } = useAuth()
   const isAuthenticated = authProp || Boolean(user)
+  const [liveStats, setLiveStats] = useState(stats)
+
+  useEffect(() => {
+    if (!user || !isFirebaseConfigured || stats.members !== null) return
+    let active = true
+    Promise.all([
+      getCountFromServer(query(collection(db, 'profiles'), where('is_suspended', '==', false))),
+      getCountFromServer(query(collection(db, 'tradespeople'), where('is_active', '==', true))),
+      getCountFromServer(
+        query(
+          collection(db, 'venues'),
+          where('is_active', '==', true),
+          where('admin_verified', '==', true)
+        )
+      ),
+    ])
+      .then(([pSnap, tSnap, vSnap]) => {
+        if (!active) return
+        setLiveStats({
+          members: pSnap.data().count,
+          tradespeople: tSnap.data().count,
+          venues: vSnap.data().count,
+        })
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [stats.members, user])
 
   return (
     <>
@@ -121,9 +153,9 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-3 gap-4 text-center">
               {[
-                { value: stats.members, label: t('home.stats_members') },
-                { value: stats.tradespeople, label: t('home.stats_tradespeople') },
-                { value: stats.venues, label: t('home.stats_venues') },
+                { value: liveStats.members, label: t('home.stats_members') },
+                { value: liveStats.tradespeople, label: t('home.stats_tradespeople') },
+                { value: liveStats.venues, label: t('home.stats_venues') },
               ].map(({ value, label }) => (
                 <div key={label}>
                   <div className="text-2xl sm:text-3xl font-heading font-bold text-primary">

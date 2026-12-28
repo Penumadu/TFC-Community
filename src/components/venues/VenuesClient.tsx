@@ -8,6 +8,7 @@ import { Search, SlidersHorizontal, MapPin, Users, Heart, ExternalLink, Plus, Cl
 import { db } from '@/lib/firebase/client'
 import { offlineDB } from '@/lib/db/offline'
 import { useAuth } from '@/lib/auth/AuthContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { Badge, Card, Skeleton, StarRating } from '@/components/ui/index'
 import {
   VENUE_CITIES,
@@ -20,6 +21,7 @@ import {
 export default function VenuesClient() {
   const searchParams = useSearchParams()
   const { user } = useAuth()
+  const { t } = useT()
 
   const [verifiedVenues, setVerifiedVenues] = useState<Venue[]>([])
   const [myPendingVenues, setMyPendingVenues] = useState<Venue[]>([])
@@ -156,15 +158,15 @@ export default function VenuesClient() {
         <div>
           <h1 className="section-title flex items-center gap-3">
             <MapPin className="w-7 h-7 text-secondary" aria-hidden="true" />
-            Community Venues
+            {t('venues.title')}
           </h1>
           <p className="section-subtitle">
-            Find verified halls, temples, and event spaces for gatherings &amp; celebrations
+            {t('venues.subtitle')}
           </p>
         </div>
         <Link href="/venues/new" className="btn-primary self-start sm:self-auto">
           <Plus className="w-4 h-4" aria-hidden="true" />
-          Suggest Venue
+          {t('venues.submit_venue')}
         </Link>
       </div>
 
@@ -211,6 +213,8 @@ export default function VenuesClient() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden="true" />
             <input
+              id="venue-search"
+              name="q"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -220,7 +224,7 @@ export default function VenuesClient() {
             />
           </div>
 
-          <select value={city} onChange={(e) => setCity(e.target.value)} className="input" aria-label="Filter by city">
+          <select id="venue-city" name="city" value={city} onChange={(e) => setCity(e.target.value)} className="input" aria-label="Filter by city">
             <option value="">All Cities</option>
             {VENUE_CITIES.map((c) => (
               <option key={c.value} value={c.value}>
@@ -229,7 +233,7 @@ export default function VenuesClient() {
             ))}
           </select>
 
-          <select value={venueType} onChange={(e) => setVenueType(e.target.value)} className="input" aria-label="Filter by venue type">
+          <select id="venue-type" name="venue_type" value={venueType} onChange={(e) => setVenueType(e.target.value)} className="input" aria-label="Filter by venue type">
             <option value="">All Types</option>
             {VENUE_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -238,7 +242,7 @@ export default function VenuesClient() {
             ))}
           </select>
 
-          <select value={minCapacity} onChange={(e) => setMinCapacity(e.target.value)} className="input" aria-label="Filter by minimum capacity">
+          <select id="venue-capacity" name="capacity" value={minCapacity} onChange={(e) => setMinCapacity(e.target.value)} className="input" aria-label="Filter by minimum capacity">
             <option value="">Any Capacity</option>
             <option value="50">50+ Guests</option>
             <option value="100">100+ Guests</option>
@@ -247,6 +251,8 @@ export default function VenuesClient() {
           </select>
 
           <select
+            id="venue-sort"
+            name="sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'rating' | 'capacity' | 'newest')}
             className="input"

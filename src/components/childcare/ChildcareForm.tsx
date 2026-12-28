@@ -108,7 +108,7 @@ export default function ChildcareForm() {
             <Baby className="w-6 h-6 text-primary-dark" />
           </div>
           <div>
-            <h2 className="text-xl font-heading font-bold text-text">List as a Provider</h2>
+            <h2 className="text-xl font-heading font-bold text-text">Provider Details</h2>
             <p className="text-sm text-text-muted">Offer trusted childcare services to community families.</p>
           </div>
         </div>

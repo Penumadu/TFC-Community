@@ -1,7 +1,7 @@
 import ChildcareForm from '@/components/childcare/ChildcareForm'
 
 export const metadata = {
-  title: 'Add Childcare Provider - TFC Community Portal',
+  title: 'List as a Childcare Provider',
   description: 'List your childcare services in the Halton/GTA Telugu community directory.',
 }
 

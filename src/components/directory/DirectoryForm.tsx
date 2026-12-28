@@ -89,7 +89,7 @@ export default function DirectoryForm() {
             <Briefcase className="w-6 h-6 text-primary-dark" />
           </div>
           <div>
-            <h2 className="text-xl font-heading font-bold text-text">List your Service</h2>
+            <h2 className="text-xl font-heading font-bold text-text">Service Details</h2>
             <p className="text-sm text-text-muted">
               Publishing as <strong className="text-text">{profile?.display_name ?? 'Member'}</strong>
             </p>

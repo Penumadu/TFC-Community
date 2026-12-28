@@ -1,7 +1,7 @@
 import DirectoryForm from '@/components/directory/DirectoryForm'
 
 export const metadata = {
-  title: 'Add Service - TFC Community Portal',
+  title: 'List Your Service',
   description: 'List your trade or service in the Halton/GTA Telugu community directory.',
 }
 

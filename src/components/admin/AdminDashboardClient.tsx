@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { formatShortDate, recalculateEntityRating } from '@/lib/firebase/firestore-helpers'
 import Button from '@/components/ui/Button'
 import { Badge, Card, Skeleton, VscBadge } from '@/components/ui/index'
@@ -63,6 +64,7 @@ interface FlaggedReviewItem {
 
 export default function AdminDashboardClient() {
   const { user, profile, loading: authLoading } = useAuth()
+  const { t } = useT()
   const [tab, setTab] = useState<AdminTab>('venues')
 
   const [metrics, setMetrics] = useState({
@@ -436,8 +438,8 @@ export default function AdminDashboardClient() {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="mb-8">
-        <h1 className="font-heading font-bold text-3xl text-text mb-1">Admin Dashboard</h1>
-        <p className="text-text-muted">Platform metrics and Circle-of-Trust moderation tools.</p>
+        <h1 className="font-heading font-bold text-3xl text-text mb-1">{t('admin.title')}</h1>
+        <p className="text-text-muted">{t('admin.subtitle')}</p>
       </div>
 
       {/* Metrics */}
@@ -463,11 +465,11 @@ export default function AdminDashboardClient() {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200">
         {[
-          { id: 'venues' as const, label: `Pending Venues (${pendingVenues.length})`, icon: Building2 },
-          { id: 'vsc' as const, label: `VSC Verifications (${pendingVscCount})`, icon: ShieldCheck },
-          { id: 'reviews' as const, label: `Flagged Reviews (${flaggedReviews.length})`, icon: Flag },
-          { id: 'members' as const, label: `Members (${members.length})`, icon: Users },
-          { id: 'tips' as const, label: `Pro-Tips (${proTips.length})`, icon: Lightbulb },
+          { id: 'venues' as const, label: `${t('admin.tab_venues')} (${pendingVenues.length})`, icon: Building2 },
+          { id: 'vsc' as const, label: `${t('admin.tab_vsc')} (${pendingVscCount})`, icon: ShieldCheck },
+          { id: 'reviews' as const, label: `${t('admin.tab_reviews')} (${flaggedReviews.length})`, icon: Flag },
+          { id: 'members' as const, label: `${t('admin.tab_members')} (${members.length})`, icon: Users },
+          { id: 'tips' as const, label: `${t('admin.tab_tips')} (${proTips.length})`, icon: Lightbulb },
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}

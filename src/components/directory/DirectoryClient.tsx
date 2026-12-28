@@ -7,7 +7,7 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { Search, SlidersHorizontal, Star, Zap, Users, Globe, Plus } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { offlineDB } from '@/lib/db/offline'
-import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { useT } from '@/lib/i18n/LanguageContext'
 import { Badge, Card, Skeleton, StarRating, StatusDot, VouchedBadge } from '@/components/ui/index'
 import {
   HALTON_TOWNS,
@@ -21,10 +21,7 @@ import {
 
 export default function DirectoryClient() {
   const searchParams = useSearchParams()
-  const { locale, t } = useLanguage() as unknown as {
-    locale: string
-    t?: (k: string) => string
-  }
+  const { locale, t } = useT()
 
   const [allItems, setAllItems] = useState<TradespersonWithProfile[]>([])
   const [proTips, setProTips] = useState<ProTip[]>([])
@@ -235,10 +232,10 @@ export default function DirectoryClient() {
         <div>
           <h1 className="section-title flex items-center gap-3">
             <Users className="w-7 h-7 text-secondary" aria-hidden="true" />
-            {locale === 'te' ? 'వ్యాపారుల నిర్దేశిక' : 'Tradesperson Directory'}
+            {t('directory.title')}
           </h1>
           <p className="section-subtitle">
-            {t ? t('directory.subtitle') : 'Find trusted Telugu-speaking professionals in Halton Region & GTA'}
+            {t('directory.subtitle')}
           </p>
         </div>
         <Link
@@ -246,7 +243,7 @@ export default function DirectoryClient() {
           className="btn-primary self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          {locale === 'te' ? 'సేవను చేర్చండి' : 'List Service'}
+          {t('directory.list_service')}
         </Link>
       </div>
 
@@ -272,6 +269,8 @@ export default function DirectoryClient() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden="true" />
             <input
+              id="dir-search"
+              name="q"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -282,6 +281,8 @@ export default function DirectoryClient() {
           </div>
 
           <select
+            id="dir-category"
+            name="category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="input"
@@ -296,6 +297,8 @@ export default function DirectoryClient() {
           </select>
 
           <select
+            id="dir-town"
+            name="town"
             value={town}
             onChange={(e) => setTown(e.target.value)}
             className="input"
@@ -310,6 +313,8 @@ export default function DirectoryClient() {
           </select>
 
           <select
+            id="dir-sort"
+            name="sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'rating' | 'reviews' | 'newest')}
             className="input"

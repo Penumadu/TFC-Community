@@ -162,22 +162,22 @@ export default function ReviewSection({
 
       const now = new Date().toISOString()
       const reviewId = `${entityId}_${user.uid}`
-      await setDoc(
-        doc(db, reviewsCollection, reviewId),
-        {
-          [entityIdField]: entityId,
-          reviewer_id: user.uid,
-          reviewer_name: profile?.display_name ?? 'Community Member',
-          rating,
-          title: title.trim() || null,
-          body: body.trim() || null,
-          is_flagged: false,
-          is_approved: true,
-          created_at: now,
-          updated_at: now,
-        },
-        { merge: true }
-      )
+      const existingReview = reviews.find((r) => r.reviewer_id === user.uid)
+      const reviewData: Record<string, unknown> = {
+        [entityIdField]: entityId,
+        reviewer_id: user.uid,
+        reviewer_name: profile?.display_name ?? 'Community Member',
+        rating,
+        title: title.trim() || null,
+        body: body.trim() || null,
+        is_flagged: false,
+        is_approved: true,
+        updated_at: now,
+      }
+      if (!existingReview) {
+        reviewData.created_at = now
+      }
+      await setDoc(doc(db, reviewsCollection, reviewId), reviewData, { merge: true })
 
       const updated = await recalculateEntityRating(entityCollection, reviewsCollection, entityId)
       onRatingUpdated?.(updated.avg_rating, updated.total_reviews)
