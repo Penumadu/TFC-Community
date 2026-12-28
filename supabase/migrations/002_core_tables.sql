@@ -12,7 +12,8 @@ CREATE TYPE handshake_status AS ENUM ('requested', 'accepted_by_one', 'unlocked'
 CREATE TYPE trade_category AS ENUM (
   'plumber', 'electrician', 'hvac', 'carpenter', 'painter',
   'landscaper', 'cleaner', 'mover', 'handyman', 'appliance_repair',
-  'locksmith', 'pest_control', 'roofing', 'flooring', 'other'
+  'locksmith', 'pest_control', 'roofing', 'flooring', 'home_inspector',
+  'mortgage_agent', 'other'
 );
 CREATE TYPE availability_status AS ENUM ('available', 'busy', 'emergency_available', 'offline');
 CREATE TYPE childcare_type AS ENUM ('babysitter', 'nanny', 'auntie', 'student', 'co_op_parent');

@@ -20,6 +20,8 @@ export type TradeCategory =
   | 'pest_control'
   | 'roofing'
   | 'flooring'
+  | 'home_inspector'
+  | 'mortgage_agent'
   | 'other'
 export type VenueType =
   | 'community_hall'
@@ -323,6 +325,8 @@ export const TRADE_CATEGORIES: { value: TradeCategory; label: string }[] = [
   { value: 'pest_control', label: 'Pest Control' },
   { value: 'roofing', label: 'Roofing' },
   { value: 'flooring', label: 'Flooring' },
+  { value: 'home_inspector', label: 'Home Inspector' },
+  { value: 'mortgage_agent', label: 'Mortgage Agent' },
   { value: 'other', label: 'Other' },
 ]
 
@@ -419,6 +423,11 @@ export function normalizeTradeCategory(raw: unknown): TradeCategory {
     'pest control': 'pest_control',
     roofing: 'roofing',
     flooring: 'flooring',
+    home_inspector: 'home_inspector',
+    'home inspector': 'home_inspector',
+    mortgage_agent: 'mortgage_agent',
+    'mortgage agent': 'mortgage_agent',
+    'mortgage broker': 'mortgage_agent',
   }
   return map[val] ?? 'other'
 }

@@ -106,6 +106,8 @@
       "pest_control": "Pest Control",
       "roofing": "Roofing",
       "flooring": "Flooring",
+      "home_inspector": "Home Inspector",
+      "mortgage_agent": "Mortgage Agent",
       "other": "Other"
     },
     "towns": {
