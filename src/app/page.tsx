@@ -4,12 +4,13 @@ import HomeClient from '@/components/home/HomeClient'
 
 export default async function HomePage() {
   const session = await getServerSession()
+  const isAuthenticated = Boolean(session && !session.isAnonymous)
 
   let members: number | null = null
   let tradespeople: number | null = null
   let venues: number | null = null
 
-  if (hasAdminCredentials()) {
+  if (isAuthenticated && hasAdminCredentials()) {
     try {
       const adminDb = await getAdminDb()
       const [profilesSnap, tradesSnap, venuesSnap] = await Promise.all([
@@ -32,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <HomeClient
-      isAuthenticated={Boolean(session)}
+      isAuthenticated={isAuthenticated}
       stats={{ members, tradespeople, venues }}
     />
   )

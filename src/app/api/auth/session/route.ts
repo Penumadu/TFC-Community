@@ -10,7 +10,7 @@ import {
 
 export async function GET() {
   const session = await getServerSession()
-  if (!session) {
+  if (!session || session.isAnonymous) {
     return NextResponse.json({ authenticated: false, user: null })
   }
   return NextResponse.json({
@@ -19,7 +19,7 @@ export async function GET() {
       uid: session.uid,
       email: session.email ?? null,
       phone: session.phone ?? null,
-      isAnonymous: Boolean(session.isAnonymous),
+      isAnonymous: false,
     },
   })
 }
@@ -46,6 +46,13 @@ export async function POST(request: NextRequest) {
     const email = decodedToken.email
     const phone = decodedToken.phone_number
     const isAnonymous = decodedToken.firebase?.sign_in_provider === 'anonymous'
+
+    if (isAnonymous) {
+      return NextResponse.json(
+        { error: 'Guest access is restricted. Please sign in with Google, Email, or Phone.' },
+        { status: 403 }
+      )
+    }
 
     // If Admin credentials are configured, ensure the user profile document exists
     if (hasAdminCredentials()) {

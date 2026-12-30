@@ -3,8 +3,8 @@
 import { Suspense, useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Phone, ArrowRight, RotateCcw, ShieldCheck, UserCircle, Mail, Key, User } from 'lucide-react'
-import { auth, signInAnonymously } from '@/lib/firebase/client'
+import { Phone, ArrowRight, RotateCcw, ShieldCheck, Mail, Key, User } from 'lucide-react'
+import { auth } from '@/lib/firebase/client'
 import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -180,21 +180,6 @@ function LoginForm() {
     try {
       if (!confirmationResult) throw new Error('No OTP session found. Please resend the code.')
       const result = await confirmationResult.confirm(otp)
-      const idToken = await result.user.getIdToken()
-      await createSession(idToken)
-    } catch (err: unknown) {
-      setError(mapAuthError(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleGuestLogin = async () => {
-    setError(null)
-    setNotice(null)
-    setLoading(true)
-    try {
-      const result = await signInAnonymously(auth)
       const idToken = await result.user.getIdToken()
       await createSession(idToken)
     } catch (err: unknown) {
@@ -406,20 +391,11 @@ function LoginForm() {
                 Continue with Phone
               </Button>
 
-              <div className="my-6 flex items-center gap-4 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
-                <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">OR</span>
+              <div className="pt-2 text-center">
+                <p className="text-xs text-slate-400">
+                  Member sign-in is required to protect community privacy. Guest access is disabled.
+                </p>
               </div>
-
-              <Button
-                type="button"
-                variant="secondary"
-                fullWidth
-                loading={loading}
-                onClick={handleGuestLogin}
-                rightIcon={<UserCircle className="w-4 h-4" />}
-              >
-                Continue as Guest
-              </Button>
             </div>
           )}
 

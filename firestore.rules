@@ -7,7 +7,7 @@ service cloud.firestore {
     // =========================================================================
     //
     // Circle-of-Trust model:
-    //   - Zero unauthenticated access (no public reads or writes).
+    //   - Zero unauthenticated or anonymous (guest) access (no public or guest reads or writes).
     //   - Suspended profiles are blocked from creating/updating community data.
     //   - Admin authority is derived solely from profiles/{uid}.is_admin == true
     //     (never self-assignable or self-modifiable by clients).
@@ -42,7 +42,8 @@ service cloud.firestore {
     // =========================================================================
 
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function uid() {

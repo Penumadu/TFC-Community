@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
   const rawCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value
   const session = await verifySessionToken(rawCookie)
 
-  if (!session) {
+  if (!session || session.isAnonymous) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = '/login'
     loginUrl.search = ''

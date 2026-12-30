@@ -11,7 +11,7 @@ export default async function PortalLayout({
 }) {
   const session = await getServerSession()
 
-  if (!session) {
+  if (!session || session.isAnonymous) {
     redirect('/login')
   }
 

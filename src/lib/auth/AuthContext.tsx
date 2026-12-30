@@ -83,6 +83,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      // Guest / anonymous Firebase sessions are restricted — sign them out automatically
+      if (firebaseUser?.isAnonymous) {
+        try {
+          await signOut(auth)
+          await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {})
+        } catch {
+          // ignore
+        }
+        setUser(null)
+        setProfile(null)
+        setLoading(false)
+        return
+      }
+
       setUser(firebaseUser)
       if (firebaseUser) {
         const loaded = await ensureAndLoadProfile(firebaseUser)

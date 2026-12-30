@@ -130,7 +130,7 @@ export default function AIChatWidget() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const isAuthenticated = Boolean(user)
+  const isAuthenticated = Boolean(user && !user.isAnonymous)
 
   // Hydrate saved session messages once
   useEffect(() => {
