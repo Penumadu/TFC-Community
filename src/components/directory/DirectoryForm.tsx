@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { addDoc, collection } from 'firebase/firestore'
-import { Briefcase, PlusCircle } from 'lucide-react'
+import { Briefcase, PlusCircle, CheckCircle } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
 import Button from '@/components/ui/Button'
@@ -15,6 +15,7 @@ export default function DirectoryForm() {
   const { user, profile } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [submittedGuest, setSubmittedGuest] = useState(false)
 
   const [formData, setFormData] = useState({
     business_name: '',
@@ -71,6 +72,11 @@ export default function DirectoryForm() {
         updated_at: now,
       })
 
+      if (user.isAnonymous) {
+        setSubmittedGuest(true)
+        return
+      }
+
       router.push(`/directory/${docRef.id}`)
       router.refresh()
     } catch (err) {
@@ -79,6 +85,33 @@ export default function DirectoryForm() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (submittedGuest) {
+    return (
+      <Card className="max-w-xl mx-auto p-8 text-center">
+        <CheckCircle className="w-14 h-14 text-emerald-400 mx-auto mb-4" />
+        <h2 className="font-heading text-2xl font-bold text-text mb-2">Service Added!</h2>
+        <p className="text-text-muted mb-6">
+          Thank you for adding <strong className="text-text">{formData.business_name}</strong> to the
+          TFC Community Directory. Sign in with Google, Email, or Phone to browse and search all listings.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSubmittedGuest(false)
+              setFormData((p) => ({ ...p, business_name: '', description: '' }))
+            }}
+          >
+            Add Another Service
+          </Button>
+          <Button variant="primary" onClick={() => router.push('/login')}>
+            Sign In to Browse Directory
+          </Button>
+        </div>
+      </Card>
+    )
   }
 
   return (

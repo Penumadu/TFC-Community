@@ -10,16 +10,17 @@ import {
 
 export async function GET() {
   const session = await getServerSession()
-  if (!session || session.isAnonymous) {
+  if (!session) {
     return NextResponse.json({ authenticated: false, user: null })
   }
   return NextResponse.json({
-    authenticated: true,
+    authenticated: !session.isAnonymous,
+    isGuest: Boolean(session.isAnonymous),
     user: {
       uid: session.uid,
       email: session.email ?? null,
       phone: session.phone ?? null,
-      isAnonymous: false,
+      isAnonymous: Boolean(session.isAnonymous),
     },
   })
 }
@@ -47,15 +48,8 @@ export async function POST(request: NextRequest) {
     const phone = decodedToken.phone_number
     const isAnonymous = decodedToken.firebase?.sign_in_provider === 'anonymous'
 
-    if (isAnonymous) {
-      return NextResponse.json(
-        { error: 'Guest access is restricted. Please sign in with Google, Email, or Phone.' },
-        { status: 403 }
-      )
-    }
-
-    // If Admin credentials are configured, ensure the user profile document exists
-    if (hasAdminCredentials()) {
+    // If Admin credentials are configured, ensure the member profile document exists (skip for guests)
+    if (!isAnonymous && hasAdminCredentials()) {
       try {
         const adminDb = await getAdminDb()
         const profileRef = adminDb.collection('profiles').doc(uid)

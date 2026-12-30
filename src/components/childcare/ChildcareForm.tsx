@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { addDoc, collection } from 'firebase/firestore'
-import { Baby, PlusCircle, ShieldCheck } from 'lucide-react'
+import { Baby, PlusCircle, ShieldCheck, CheckCircle } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
 import { useAuth } from '@/lib/auth/AuthContext'
 import Button from '@/components/ui/Button'
@@ -22,6 +22,7 @@ export default function ChildcareForm() {
   const { user, profile } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [submittedGuest, setSubmittedGuest] = useState(false)
 
   const isVscApproved = profile?.vsc_status === 'approved'
 
@@ -90,6 +91,11 @@ export default function ChildcareForm() {
         updated_at: now,
       })
 
+      if (user.isAnonymous) {
+        setSubmittedGuest(true)
+        return
+      }
+
       router.push(`/childcare/${ref.id}`)
       router.refresh()
     } catch (err) {
@@ -98,6 +104,32 @@ export default function ChildcareForm() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (submittedGuest) {
+    return (
+      <Card className="max-w-xl mx-auto p-8 text-center">
+        <CheckCircle className="w-14 h-14 text-emerald-400 mx-auto mb-4" />
+        <h2 className="font-heading text-2xl font-bold text-text mb-2">Childcare Listing Added!</h2>
+        <p className="text-text-muted mb-6">
+          Thank you for contributing to the TFC Community Portal. Sign in with Google, Email, or Phone to browse listings or apply for VSC verification.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSubmittedGuest(false)
+              setFormData((p) => ({ ...p, description: '' }))
+            }}
+          >
+            Add Another Listing
+          </Button>
+          <Button variant="primary" onClick={() => router.push('/login')}>
+            Sign In for Full Access
+          </Button>
+        </div>
+      </Card>
+    )
   }
 
   return (

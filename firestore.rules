@@ -6,8 +6,17 @@ service cloud.firestore {
     // Assumed Data Model & Security Design — TFC Community Portal
     // =========================================================================
     //
-    // Circle-of-Trust model:
-    //   - Zero unauthenticated or anonymous (guest) access (no public or guest reads or writes).
+    // Circle-of-Trust & Guest Write-Only (Create-Only) model:
+    //   - Zero unauthenticated access (no public reads or writes).
+    //   - Firebase Anonymous ("guest") users follow a strict Guest Write-Only
+    //     (Create-Only) model:
+    //       * ZERO read, list, update, or delete access to ANY document in ANY
+    //         collection (`isSignedIn()` explicitly excludes anonymous users).
+    //       * Allowed `create` ONLY on `tradespeople`, `venues`, and
+    //         `childcare_providers`, subject to full schema/size validation,
+    //         ownership binding to their anonymous `uid()`, and enforced
+    //         unverified flags (`community_vouched == false`,
+    //         `admin_verified == false`, `vsc_verified == false`).
     //   - Suspended profiles are blocked from creating/updating community data.
     //   - Admin authority is derived solely from profiles/{uid}.is_admin == true
     //     (never self-assignable or self-modifiable by clients).
@@ -44,6 +53,11 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null &&
         request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isAnonymousGuest() {
+      return request.auth != null &&
+        request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
 
     function uid() {
@@ -547,8 +561,7 @@ service cloud.firestore {
         isAdmin()
       );
 
-      allow create: if isSignedIn() &&
-        isNotSuspended() &&
+      allow create: if ((isSignedIn() && isNotSuspended()) || isAnonymousGuest()) &&
         request.resource.data.profile_id == uid() &&
         request.resource.data.get('community_vouched', false) == false &&
         isValidTradesperson(request.resource.data);
@@ -585,8 +598,7 @@ service cloud.firestore {
         isAdmin()
       );
 
-      allow create: if isSignedIn() &&
-        isNotSuspended() &&
+      allow create: if ((isSignedIn() && isNotSuspended()) || isAnonymousGuest()) &&
         request.resource.data.submitted_by == uid() &&
         request.resource.data.get('admin_verified', false) == false &&
         isValidVenue(request.resource.data);
@@ -619,10 +631,9 @@ service cloud.firestore {
         isAdmin()
       );
 
-      allow create: if isSignedIn() &&
-        isNotSuspended() &&
+      allow create: if ((isSignedIn() && isNotSuspended()) || isAnonymousGuest()) &&
         request.resource.data.profile_id == uid() &&
-        (request.resource.data.get('vsc_verified', false) == false || isVscApproved(uid())) &&
+        (request.resource.data.get('vsc_verified', false) == false || (isSignedIn() && isVscApproved(uid()))) &&
         isValidChildcareProvider(request.resource.data);
 
       allow update: if (

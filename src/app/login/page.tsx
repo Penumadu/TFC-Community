@@ -3,8 +3,8 @@
 import { Suspense, useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Phone, ArrowRight, RotateCcw, ShieldCheck, Mail, Key, User } from 'lucide-react'
-import { auth } from '@/lib/firebase/client'
+import { Phone, ArrowRight, RotateCcw, ShieldCheck, UserCircle, Mail, Key, User } from 'lucide-react'
+import { auth, signInAnonymously } from '@/lib/firebase/client'
 import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -122,7 +122,7 @@ function LoginForm() {
     return digits.length === 10 || (digits.length === 11 && digits.startsWith('1'))
   }
 
-  const createSession = async (idToken: string) => {
+  const createSession = async (idToken: string, overrideRedirect?: string) => {
     const res = await fetch('/api/auth/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -132,7 +132,7 @@ function LoginForm() {
       const data = (await res.json().catch(() => ({}))) as { error?: string }
       throw new Error(data.error || 'Could not establish session. Please try again.')
     }
-    router.push(redirectTo)
+    router.push(overrideRedirect ?? redirectTo)
     router.refresh()
   }
 
@@ -182,6 +182,21 @@ function LoginForm() {
       const result = await confirmationResult.confirm(otp)
       const idToken = await result.user.getIdToken()
       await createSession(idToken)
+    } catch (err: unknown) {
+      setError(mapAuthError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGuestLogin = async () => {
+    setError(null)
+    setNotice(null)
+    setLoading(true)
+    try {
+      const result = await signInAnonymously(auth)
+      const idToken = await result.user.getIdToken()
+      await createSession(idToken, '/directory/new')
     } catch (err: unknown) {
       setError(mapAuthError(err))
     } finally {
@@ -391,11 +406,23 @@ function LoginForm() {
                 Continue with Phone
               </Button>
 
-              <div className="pt-2 text-center">
-                <p className="text-xs text-slate-400">
-                  Member sign-in is required to protect community privacy. Guest access is disabled.
-                </p>
+              <div className="my-5 flex items-center gap-4 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
+                <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">OR</span>
               </div>
+
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                loading={loading}
+                onClick={handleGuestLogin}
+                rightIcon={<UserCircle className="w-4 h-4" />}
+              >
+                Continue as Guest (Add Data Only)
+              </Button>
+              <p className="text-[11px] text-slate-400 text-center">
+                Guests can submit a Tradesperson, Venue, or Childcare listing. Sign in above to browse &amp; search community data.
+              </p>
             </div>
           )}
 

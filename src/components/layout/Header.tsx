@@ -34,12 +34,14 @@ const navItems = [
 
 interface HeaderProps {
   isAuthenticated?: boolean
+  isGuest?: boolean
   userDisplayName?: string
   isAdmin?: boolean
 }
 
 export default function Header({
   isAuthenticated: isAuthProp = false,
+  isGuest: isGuestProp = false,
   userDisplayName: nameProp,
   isAdmin: isAdminProp = false,
 }: HeaderProps) {
@@ -52,9 +54,10 @@ export default function Header({
   const [scrolled, setScrolled] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
-  const isAuthenticated = isAuthProp || Boolean(user)
+  const isGuest = isGuestProp || Boolean(user?.isAnonymous)
+  const isAuthenticated = !isGuest && (isAuthProp || Boolean(user))
   const userDisplayName = profile?.display_name || nameProp
-  const isAdmin = profile?.is_admin === true || isAdminProp
+  const isAdmin = !isGuest && (profile?.is_admin === true || isAdminProp)
 
   const handleLogout = async () => {
     setIsLoggingOut(true)

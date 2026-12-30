@@ -104,9 +104,28 @@ export default function VenueForm() {
           Thank you for contributing to the community directory! An administrator will verify{' '}
           <strong className="text-text">{formData.name}</strong> before it appears publicly.
         </p>
-        <Button variant="primary" onClick={() => router.push('/venues')}>
-          Back to Venues
-        </Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          {user?.isAnonymous ? (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSubmitted(false)
+                  setFormData((p) => ({ ...p, name: '', address: '', description: '' }))
+                }}
+              >
+                Add Another Venue
+              </Button>
+              <Button variant="primary" onClick={() => router.push('/login')}>
+                Sign In to Browse Venues
+              </Button>
+            </>
+          ) : (
+            <Button variant="primary" onClick={() => router.push('/venues')}>
+              Back to Venues
+            </Button>
+          )}
+        </div>
       </Card>
     )
   }
