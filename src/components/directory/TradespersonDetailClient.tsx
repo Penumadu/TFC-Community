@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore'
 import {
   ArrowLeft,
   Globe,
@@ -15,6 +15,8 @@ import {
   Award,
   Power,
   Pencil,
+  Trash2,
+  UserCheck,
   X,
 } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
@@ -46,6 +48,9 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
   const [proTips, setProTips] = useState<ProTip[]>([])
   const [loading, setLoading] = useState(true)
   const [toggling, setToggling] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false)
@@ -186,6 +191,20 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
     }
   }
 
+  const handleDelete = async () => {
+    if (!item || !myProfile?.is_admin) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteDoc(doc(db, 'tradespeople', item.id))
+      router.push('/directory')
+      router.refresh()
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete tradesperson.')
+      setDeleting(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -209,7 +228,9 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
   }
 
   const displayTitle = item.business_name || item.profiles.display_name
-  const canEdit = Boolean(user && (user.uid === item.profile_id || myProfile?.is_admin))
+  const addedByName = item.added_by_name || item.profiles.display_name || 'Community Member'
+  const isAdmin = myProfile?.is_admin === true
+  const canEdit = Boolean(user && !user.isAnonymous && (user.uid === item.profile_id || isAdmin))
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
@@ -245,8 +266,13 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
                 <StatusDot status={item.profiles.availability} />
                 {!item.is_active && <Badge variant="red">Paused</Badge>}
               </div>
-              <p className="text-text-muted font-medium mt-0.5">
-                {formatCategoryLabel(item.category)} · Listed by {item.profiles.display_name}
+              <p className="text-text-muted font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
+                <span>{formatCategoryLabel(item.category)}</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 text-violet-300">
+                  <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  Added by <strong className="text-white font-semibold">{addedByName}</strong>
+                </span>
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
@@ -281,25 +307,42 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
               contextId={item.id}
               contextLabel={displayTitle}
             />
-            {canEdit && (
+            {(canEdit || isAdmin) && (
               <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<Pencil className="w-3.5 h-3.5" />}
-                  onClick={openEdit}
-                >
-                  Edit Listing
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  loading={toggling}
-                  leftIcon={<Power className="w-3.5 h-3.5" />}
-                  onClick={() => void handleToggleActive()}
-                >
-                  {item.is_active ? 'Pause' : 'Activate'}
-                </Button>
+                {canEdit && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Pencil className="w-3.5 h-3.5" />}
+                      onClick={openEdit}
+                    >
+                      Edit Listing
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      loading={toggling}
+                      leftIcon={<Power className="w-3.5 h-3.5" />}
+                      onClick={() => void handleToggleActive()}
+                    >
+                      {item.is_active ? 'Pause' : 'Activate'}
+                    </Button>
+                  </>
+                )}
+                {isAdmin && (
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                    onClick={() => {
+                      setDeleteError(null)
+                      setConfirmDeleteOpen(true)
+                    }}
+                  >
+                    Delete
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -586,6 +629,65 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Admin-Only Delete Confirmation Modal */}
+      {confirmDeleteOpen && isAdmin && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-tradesperson-title"
+        >
+          <div className="bg-[#212742] border border-red-400/30 rounded-2xl shadow-elevated max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2
+                id="delete-tradesperson-title"
+                className="font-heading text-lg font-bold text-white flex items-center gap-2"
+              >
+                <Trash2 className="w-5 h-5 text-red-400" aria-hidden="true" />
+                Delete Tradesperson
+              </h2>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-300 mb-4">
+              Are you sure you want to permanently delete{' '}
+              <strong className="text-white">{displayTitle}</strong>? This action cannot be undone.
+            </p>
+            {deleteError && (
+              <div role="alert" className="bg-danger/10 text-danger rounded-md p-3 text-sm mb-4">
+                {deleteError}
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.1]">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setConfirmDeleteOpen(false)}
+                disabled={deleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                loading={deleting}
+                onClick={() => void handleDelete()}
+              >
+                Delete Permanently
+              </Button>
+            </div>
           </div>
         </div>
       )}

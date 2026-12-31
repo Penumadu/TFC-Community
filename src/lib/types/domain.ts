@@ -70,6 +70,7 @@ export interface PrivateContact {
 export interface Tradesperson {
   id: string
   profile_id: string
+  added_by_name?: string | null
   business_name: string | null
   category: TradeCategory
   subcategories?: string[]
@@ -530,6 +531,10 @@ export function normalizeTradesperson(id: string, data: Record<string, unknown>)
   return {
     id,
     profile_id: typeof data.profile_id === 'string' ? data.profile_id : '',
+    added_by_name:
+      typeof data.added_by_name === 'string' && data.added_by_name.trim()
+        ? data.added_by_name.trim()
+        : null,
     business_name: businessName,
     category: normalizeTradeCategory(data.category),
     subcategories: Array.isArray(data.subcategories) ? data.subcategories.map(String) : [],

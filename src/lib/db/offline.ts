@@ -18,6 +18,7 @@ export interface OfflineProfile {
 export interface OfflineTradesperson {
   id: string
   profile_id: string
+  added_by_name?: string | null
   business_name: string | null
   category: string
   speaks_telugu: boolean

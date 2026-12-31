@@ -18,6 +18,7 @@ export default function DirectoryForm() {
   const [submittedGuest, setSubmittedGuest] = useState(false)
 
   const [formData, setFormData] = useState({
+    added_by_name: '',
     business_name: '',
     category: 'plumber' as TradeCategory,
     description: '',
@@ -50,9 +51,17 @@ export default function DirectoryForm() {
       if (!formData.business_name.trim()) throw new Error('Please enter a business or service name.')
       if (formData.service_area.length === 0) throw new Error('Please select at least one service area.')
 
+      const resolvedAddedBy =
+        formData.added_by_name.trim() ||
+        profile?.display_name?.trim() ||
+        user.displayName?.trim() ||
+        (user.email ? user.email.split('@')[0] : null) ||
+        (user.isAnonymous ? 'Guest Contributor' : 'Community Member')
+
       const now = new Date().toISOString()
       const docRef = await addDoc(collection(db, 'tradespeople'), {
         profile_id: user.uid,
+        added_by_name: resolvedAddedBy,
         business_name: formData.business_name.trim(),
         category: formData.category,
         description: formData.description.trim(),
@@ -124,7 +133,12 @@ export default function DirectoryForm() {
           <div>
             <h2 className="text-xl font-heading font-bold text-text">Service Details</h2>
             <p className="text-sm text-text-muted">
-              Publishing as <strong className="text-text">{profile?.display_name ?? 'Member'}</strong>
+              Publishing as{' '}
+              <strong className="text-text">
+                {formData.added_by_name.trim() ||
+                  profile?.display_name ||
+                  (user?.isAnonymous ? 'Guest Contributor' : 'Member')}
+              </strong>
             </p>
           </div>
         </div>
@@ -136,6 +150,27 @@ export default function DirectoryForm() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label htmlFor="added_by_name" className="block text-sm font-semibold text-text mb-1.5">
+              Added By (Your Name)
+            </label>
+            <input
+              id="added_by_name"
+              type="text"
+              className="input"
+              value={formData.added_by_name}
+              onChange={(e) => setFormData((p) => ({ ...p, added_by_name: e.target.value }))}
+              placeholder={
+                profile?.display_name ||
+                (user?.isAnonymous ? 'Enter your name (optional — defaults to Guest Contributor)' : 'Your name shown on the listing')
+              }
+              maxLength={100}
+            />
+            <p className="text-xs text-text-muted mt-1">
+              Shown publicly as &ldquo;Added by&rdquo; so members know who recommended this tradesperson.
+            </p>
+          </div>
+
           <div>
             <label htmlFor="business_name" className="block text-sm font-semibold text-text mb-1.5">
               Business / Service Name

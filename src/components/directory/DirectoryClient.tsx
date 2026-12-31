@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
 import {
   Search,
   SlidersHorizontal,
@@ -15,8 +15,12 @@ import {
   ArrowUpRight,
   Sparkles,
   HeartHandshake,
+  Pencil,
+  Trash2,
+  UserCheck,
 } from 'lucide-react'
 import { db } from '@/lib/firebase/client'
+import { useAuth } from '@/lib/auth/AuthContext'
 import { offlineDB } from '@/lib/db/offline'
 import { useT } from '@/lib/i18n/LanguageContext'
 import { useChat } from '@/components/chat/ChatContext'
@@ -40,9 +44,12 @@ const AVATAR_RINGS = [
 
 export default function DirectoryClient() {
   const searchParams = useSearchParams()
+  const { user, profile: myProfile } = useAuth()
   const { locale, t } = useT()
   const { openChat } = useChat()
   const [aiQuickInput, setAiQuickInput] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const isAdmin = myProfile?.is_admin === true
 
   const [allItems, setAllItems] = useState<TradespersonWithProfile[]>([])
   const [proTips, setProTips] = useState<ProTip[]>([])
@@ -111,6 +118,7 @@ export default function DirectoryClient() {
           enriched.map((item) => ({
             id: item.id,
             profile_id: item.profile_id,
+            added_by_name: item.added_by_name ?? null,
             business_name: item.business_name,
             category: item.category,
             speaks_telugu: item.speaks_telugu,
@@ -206,6 +214,7 @@ export default function DirectoryClient() {
       if (q) {
         const haystack = [
           item.business_name,
+          item.added_by_name,
           item.profiles.display_name,
           item.description,
           formatCategoryLabel(item.category),
@@ -242,6 +251,23 @@ export default function DirectoryClient() {
     if (!category) return []
     return proTips.filter((tip) => tip.category === category).slice(0, 3)
   }, [category, proTips])
+
+  const handleAdminDelete = async (target: TradespersonWithProfile) => {
+    if (!isAdmin) return
+    const label = target.business_name || target.profiles.display_name
+    if (!window.confirm(`Permanently delete "${label}"? This cannot be undone.`)) return
+    setDeletingId(target.id)
+    try {
+      await deleteDoc(doc(db, 'tradespeople', target.id))
+      setAllItems((prev) => prev.filter((item) => item.id !== target.id))
+      void offlineDB.tradespeople.delete(target.id).catch(() => {})
+    } catch (err) {
+      console.error('Failed to delete tradesperson:', err)
+      setError(err instanceof Error ? err.message : 'Failed to delete tradesperson.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   const clearFilters = () => {
     setSearchQuery('')
@@ -446,13 +472,20 @@ export default function DirectoryClient() {
                 role="list"
                 aria-label="Tradesperson listings"
               >
-                {filteredItems.map((item, idx) => (
-                  <TradespersonCard
-                    key={item.id}
-                    tradesperson={item}
-                    ringClass={AVATAR_RINGS[idx % AVATAR_RINGS.length]}
-                  />
-                ))}
+                {filteredItems.map((item, idx) => {
+                  const canEdit = Boolean(user && !user.isAnonymous && (user.uid === item.profile_id || isAdmin))
+                  return (
+                    <TradespersonCard
+                      key={item.id}
+                      tradesperson={item}
+                      ringClass={AVATAR_RINGS[idx % AVATAR_RINGS.length]}
+                      canEdit={canEdit}
+                      isAdmin={isAdmin}
+                      isDeleting={deletingId === item.id}
+                      onDelete={() => void handleAdminDelete(item)}
+                    />
+                  )
+                })}
               </div>
             </div>
           )}
@@ -629,13 +662,22 @@ export default function DirectoryClient() {
 function TradespersonCard({
   tradesperson: t,
   ringClass,
+  canEdit,
+  isAdmin,
+  isDeleting,
+  onDelete,
 }: {
   tradesperson: TradespersonWithProfile
   ringClass: string
+  canEdit: boolean
+  isAdmin: boolean
+  isDeleting: boolean
+  onDelete: () => void
 }) {
   const profile = t.profiles
   const categoryLabel = formatCategoryLabel(t.category)
   const displayTitle = t.business_name || profile.display_name
+  const addedByName = t.added_by_name || profile.display_name || 'Community Member'
   const townLabel = profile.halton_town || t.service_area[0] || 'Halton'
   const rateLabel = t.diagnostic_fee
     ? `$${t.diagnostic_fee}`
@@ -644,7 +686,37 @@ function TradespersonCard({
       : 'Quote'
 
   return (
-    <article role="listitem">
+    <article role="listitem" className="relative h-full">
+      {(canEdit || isAdmin) && (
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+          {canEdit && (
+            <Link
+              href={`/directory/${t.id}`}
+              className="w-7 h-7 rounded-full bg-[#252C4B]/90 border border-white/15 text-slate-300 hover:text-white hover:border-violet-400/60 flex items-center justify-center transition-colors"
+              title="Edit tradesperson"
+              aria-label={`Edit ${displayTitle}`}
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          )}
+          {isAdmin && (
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                onDelete()
+              }}
+              className="w-7 h-7 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 hover:bg-red-500/35 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+              title="Delete tradesperson (Admin only)"
+              aria-label={`Delete ${displayTitle}`}
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
       <Link href={`/directory/${t.id}`} className="block group h-full">
         <Card hover className="p-5 h-full flex flex-col items-center text-center">
           {/* Centered Gradient-Ring Avatar (Mockup Signature) */}
@@ -663,7 +735,11 @@ function TradespersonCard({
             {displayTitle}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">
-            {categoryLabel} · {profile.display_name}
+            {categoryLabel}
+          </p>
+          <p className="inline-flex items-center justify-center gap-1 text-[11px] text-violet-300/90 mt-1 line-clamp-1">
+            <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>Added by {addedByName}</span>
           </p>
 
           <div className="flex flex-wrap justify-center gap-1.5 my-3">

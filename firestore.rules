@@ -259,6 +259,7 @@ service cloud.firestore {
 
     function isValidTradesperson(data) {
       return data.profile_id is string && data.profile_id.size() > 0 && data.profile_id.size() <= 128 &&
+        isOptionalBoundedString(data, 'added_by_name', 0, 100) &&
         isOptionalBoundedString(data, 'business_name', 0, 150) &&
         isOptionalBoundedString(data, 'company_name', 0, 150) &&
         isOptionalBoundedString(data, 'category', 1, 60) &&
@@ -581,10 +582,7 @@ service cloud.firestore {
           isValidRatingSummaryUpdate(request.resource.data))
       );
 
-      allow delete: if isSignedIn() && (
-        resource.data.profile_id == uid() ||
-        isAdmin()
-      );
+      allow delete: if isAdmin();
     }
 
     // =========================================================================
