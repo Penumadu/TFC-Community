@@ -269,9 +269,9 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
               <p className="text-text-muted font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
                 <span>{formatCategoryLabel(item.category)}</span>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-violet-300">
+                <span className="inline-flex items-center gap-1 text-[#0F766E]">
                   <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                  Added by <strong className="text-white font-semibold">{addedByName}</strong>
+                  Added by <strong className="text-slate-900 font-semibold">{addedByName}</strong>
                 </span>
               </p>
 
@@ -355,13 +355,13 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
         )}
 
         {item.description && (
-          <div className="mt-6 pt-6 border-t border-white/[0.08]">
+          <div className="mt-6 pt-6 border-t border-slate-200">
             <h2 className="font-heading font-bold text-lg text-text mb-2">About the Service</h2>
             <p className="text-text-muted leading-relaxed whitespace-pre-line">{item.description}</p>
           </div>
         )}
 
-        <div className="mt-6 pt-6 border-t border-white/[0.08] grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-6 pt-6 border-t border-slate-200 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-bg rounded-lg p-4">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted uppercase mb-1">
               <MapPin className="w-3.5 h-3.5 text-secondary" />
@@ -620,7 +620,7 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
                   Insured
                 </label>
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.08]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)}>
                   Cancel
                 </Button>
@@ -636,39 +636,39 @@ export default function TradespersonDetailClient({ id }: { id: string }) {
       {/* Admin-Only Delete Confirmation Modal */}
       {confirmDeleteOpen && isAdmin && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-tradesperson-title"
         >
-          <div className="bg-[#212742] border border-red-400/30 rounded-2xl shadow-elevated max-w-md w-full p-6">
+          <div className="bg-white border border-red-200 rounded-2xl shadow-elevated max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-3">
               <h2
                 id="delete-tradesperson-title"
-                className="font-heading text-lg font-bold text-white flex items-center gap-2"
+                className="font-heading text-lg font-bold text-slate-900 flex items-center gap-2"
               >
-                <Trash2 className="w-5 h-5 text-red-400" aria-hidden="true" />
+                <Trash2 className="w-5 h-5 text-red-600" aria-hidden="true" />
                 Delete Tradesperson
               </h2>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300"
+                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-sm text-slate-300 mb-4">
+            <p className="text-sm text-slate-600 mb-4">
               Are you sure you want to permanently delete{' '}
-              <strong className="text-white">{displayTitle}</strong>? This action cannot be undone.
+              <strong className="text-slate-900">{displayTitle}</strong>? This action cannot be undone.
             </p>
             {deleteError && (
               <div role="alert" className="bg-danger/10 text-danger rounded-md p-3 text-sm mb-4">
                 {deleteError}
               </div>
             )}
-            <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.1]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"

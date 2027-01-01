@@ -294,7 +294,7 @@ export default function ProfileForm({ userId, initialData, onSaved }: ProfileFor
           </div>
 
           {/* Private Contact Info */}
-          <div className="pt-5 border-t border-white/[0.08] space-y-4">
+          <div className="pt-5 border-t border-slate-200 space-y-4">
             <div className="flex items-start gap-2">
               <Lock className="w-4 h-4 text-secondary mt-0.5 flex-shrink-0" />
               <div>
@@ -352,7 +352,7 @@ export default function ProfileForm({ userId, initialData, onSaved }: ProfileFor
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08] flex justify-end">
+          <div className="pt-4 border-t border-slate-200 flex justify-end">
             <Button type="submit" variant="primary" loading={loading} leftIcon={<Save className="w-4 h-4" />}>
               Save Changes
             </Button>

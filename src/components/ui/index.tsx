@@ -60,21 +60,21 @@ export function StarRating({
               starSizes[size],
               'transition-colors',
               filled
-                ? 'fill-amber-400 text-amber-400'
+                ? 'fill-amber-400 text-amber-500'
                 : partial
-                ? 'fill-amber-400/50 text-amber-400'
-                : 'fill-transparent text-white/20'
+                ? 'fill-amber-300 text-amber-500'
+                : 'fill-transparent text-slate-300'
             )}
           />
         </button>
       ))}
       {showValue && (
-        <span className="text-sm font-semibold text-white ml-0.5">
+        <span className="text-sm font-semibold text-slate-900 ml-0.5">
           {rating.toFixed(1)}
         </span>
       )}
       {reviewCount !== undefined && (
-        <span className="text-sm text-text-muted">
+        <span className="text-sm text-slate-500">
           ({reviewCount.toLocaleString()})
         </span>
       )}
@@ -93,12 +93,12 @@ interface BadgeProps {
 }
 
 const badgeVariants: Record<BadgeVariant, string> = {
-  gold:   'bg-amber-400/15 text-amber-300 border border-amber-400/30',
-  teal:   'bg-violet-500/15 text-violet-200 border border-violet-400/30',
-  green:  'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30',
-  orange: 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/30',
-  gray:   'bg-white/[0.06] text-slate-300 border border-white/10',
-  red:    'bg-red-500/15 text-red-300 border border-red-400/30',
+  gold:   'bg-amber-50 text-amber-800 border border-amber-200',
+  teal:   'bg-teal-50 text-teal-800 border border-teal-200',
+  green:  'bg-emerald-50 text-emerald-800 border border-emerald-200',
+  orange: 'bg-orange-50 text-orange-800 border border-orange-200',
+  gray:   'bg-slate-100 text-slate-700 border border-slate-200',
+  red:    'bg-red-50 text-red-700 border border-red-200',
 }
 
 export function Badge({ children, variant = 'gray', icon, className }: BadgeProps) {
@@ -141,10 +141,10 @@ export function Card({
       id={id}
       onClick={onClick}
       className={clsx(
-        'bg-gradient-card rounded-card border border-white/[0.13] overflow-hidden backdrop-blur-md',
-        elevated ? 'shadow-elevated border-white/[0.12]' : 'shadow-card',
+        'bg-white rounded-card border border-slate-200 overflow-hidden',
+        elevated ? 'shadow-elevated border-slate-300' : 'shadow-card',
         hover &&
-          'transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/45 hover:shadow-[0_12px_36px_rgba(139,92,246,0.18)] cursor-pointer',
+          'transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-elevated cursor-pointer',
         onClick && 'cursor-pointer',
         className
       )}
@@ -165,7 +165,7 @@ export function Skeleton({ className, lines = 1 }: SkeletonProps) {
     return (
       <div
         className={clsx(
-          'bg-gradient-to-r from-white/[0.05] via-white/[0.11] to-white/[0.05] rounded-xl animate-pulse',
+          'bg-slate-200/80 rounded-lg animate-pulse',
           className
         )}
       />
@@ -177,7 +177,7 @@ export function Skeleton({ className, lines = 1 }: SkeletonProps) {
         <div
           key={i}
           className={clsx(
-            'bg-gradient-to-r from-white/[0.05] via-white/[0.11] to-white/[0.05] rounded-lg h-4 animate-pulse',
+            'bg-slate-200/80 rounded-md h-4 animate-pulse',
             i === lines - 1 && 'w-2/3',
             className
           )}
@@ -191,10 +191,10 @@ export function Skeleton({ className, lines = 1 }: SkeletonProps) {
 type StatusType = 'available' | 'emergency_available' | 'busy' | 'offline'
 
 const statusConfig: Record<StatusType, { color: string; label: string }> = {
-  available:           { color: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]', label: 'Available' },
-  emergency_available: { color: 'bg-fuchsia-400 animate-pulse shadow-[0_0_8px_rgba(232,121,249,0.8)]', label: 'Emergency Available' },
-  busy:                { color: 'bg-amber-400', label: 'Busy' },
-  offline:             { color: 'bg-slate-500', label: 'Offline' },
+  available:           { color: 'bg-emerald-500 ring-2 ring-emerald-100', label: 'Available' },
+  emergency_available: { color: 'bg-orange-500 animate-pulse ring-2 ring-orange-100', label: 'Emergency Available' },
+  busy:                { color: 'bg-amber-500', label: 'Busy' },
+  offline:             { color: 'bg-slate-400', label: 'Offline' },
 }
 
 export function StatusDot({ status }: { status?: string | null }) {

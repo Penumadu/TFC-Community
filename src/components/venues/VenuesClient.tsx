@@ -182,7 +182,7 @@ export default function VenuesClient() {
               <Link
                 key={v.id}
                 href={`/venues/${v.id}`}
-                className="inline-flex items-center gap-1.5 text-xs bg-white/[0.06] border border-primary-200 px-3 py-1 rounded-full text-slate-200 hover:bg-primary/20"
+                className="inline-flex items-center gap-1.5 text-xs bg-slate-100 border border-primary-200 px-3 py-1 rounded-full text-slate-200 hover:bg-primary/20"
               >
                 {v.name} ({v.city}) — Awaiting Admin Approval
               </Link>
@@ -192,7 +192,7 @@ export default function VenuesClient() {
       )}
 
       {/* Filters */}
-      <div className="bg-surface rounded-xl border border-white/[0.13] shadow-card p-5 mb-8">
+      <div className="bg-surface rounded-xl border border-slate-200 shadow-card p-5 mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-secondary" aria-hidden="true" />
@@ -264,7 +264,7 @@ export default function VenuesClient() {
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-white/[0.13]">
+        <div className="flex flex-wrap gap-5 items-center mt-4 pt-4 border-t border-slate-200">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -305,7 +305,7 @@ export default function VenuesClient() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-20">
-          <div className="w-16 h-16 rounded-full bg-white/[0.06] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
             <MapPin className="w-8 h-8 text-gray-400" aria-hidden="true" />
           </div>
           <h2 className="font-heading font-bold text-xl text-text mb-2">No Venues Found</h2>
@@ -337,7 +337,7 @@ function VenueCard({ venue: v }: { venue: Venue }) {
     <article role="listitem" className="h-full">
       <Link href={`/venues/${v.id}`} className="block group h-full">
         <Card hover className="h-full flex flex-col">
-          <div className="aspect-video bg-white/[0.06] relative overflow-hidden flex-shrink-0">
+          <div className="aspect-video bg-slate-100 relative overflow-hidden flex-shrink-0">
             {v.photo_urls.length > 0 ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -350,7 +350,7 @@ function VenueCard({ venue: v }: { venue: Venue }) {
                 <MapPin className="w-10 h-10 text-white/60" />
               </div>
             )}
-            <div className="absolute top-3 left-3 bg-[#1A1F38]/85 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-violet-200 shadow-sm">
+            <div className="absolute top-3 left-3 bg-[#1A1F38]/85 backdrop-blur-md border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold text-[#1E3A8A] shadow-sm">
               {v.city}
             </div>
           </div>
@@ -377,7 +377,7 @@ function VenueCard({ venue: v }: { venue: Venue }) {
               <StarRating rating={v.avg_rating} reviewCount={v.total_reviews} size="sm" className="mb-4" />
             )}
 
-            <div className="mt-auto pt-4 border-t border-white/[0.13] flex items-center justify-between text-sm">
+            <div className="mt-auto pt-4 border-t border-slate-200 flex items-center justify-between text-sm">
               <div className="font-medium text-text">
                 {v.hourly_rate
                   ? `$${v.hourly_rate}/hr`
@@ -402,7 +402,7 @@ function VenueSkeletons() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading...">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="bg-surface rounded-card border border-white/[0.13] shadow-card overflow-hidden">
+        <div key={i} className="bg-surface rounded-card border border-slate-200 shadow-card overflow-hidden">
           <Skeleton className="w-full aspect-video rounded-none" />
           <div className="p-5">
             <Skeleton className="h-5 w-3/4 mb-2" />

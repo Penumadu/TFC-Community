@@ -15,21 +15,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white hover:from-[#9F7AEA] hover:to-[#7C3AED] focus-visible:ring-primary shadow-[0_4px_20px_rgba(139,92,246,0.4)] hover:shadow-[0_6px_26px_rgba(139,92,246,0.58)] active:scale-[0.98]',
+    'bg-[#1D4ED8] text-white hover:bg-[#1E40AF] focus-visible:ring-primary shadow-sm hover:shadow-md active:scale-[0.99]',
   secondary:
-    'bg-violet-500/20 text-violet-100 border border-violet-400/40 hover:bg-violet-500/30 hover:text-white focus-visible:ring-secondary active:scale-[0.98]',
+    'bg-slate-100 text-slate-900 border border-slate-300 hover:bg-slate-200 focus-visible:ring-slate-400 active:scale-[0.99]',
   outline:
-    'border border-white/15 text-slate-200 bg-white/[0.03] hover:bg-violet-500/15 hover:border-violet-400/50 hover:text-white focus-visible:ring-primary active:scale-[0.98]',
+    'border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 focus-visible:ring-primary active:scale-[0.99]',
   ghost:
-    'text-slate-400 hover:text-white hover:bg-white/[0.07] focus-visible:ring-white/20',
+    'text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-slate-300',
   danger:
-    'bg-red-500/20 text-red-300 border border-red-400/35 hover:bg-red-500/35 hover:text-white focus-visible:ring-danger',
+    'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-danger shadow-sm active:scale-[0.99]',
 }
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-9 px-4 text-sm rounded-full gap-1.5',
-  md: 'h-11 px-5 text-[15px] rounded-full gap-2',
-  lg: 'h-12 px-7 text-base rounded-full gap-2.5',
+  sm: 'h-9 px-3.5 text-sm rounded-lg gap-1.5',
+  md: 'h-10 px-4 text-sm rounded-lg gap-2',
+  lg: 'h-12 px-6 text-base rounded-xl gap-2.5',
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -52,8 +52,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          'inline-flex items-center justify-center font-semibold transition-all duration-200 cursor-pointer',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#161A2E]',
+          'inline-flex items-center justify-center font-semibold transition-all duration-150 cursor-pointer',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
           'disabled:opacity-50 disabled:cursor-not-allowed select-none',
           variantClasses[variant],
           sizeClasses[size],

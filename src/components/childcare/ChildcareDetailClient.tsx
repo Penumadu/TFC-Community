@@ -308,13 +308,13 @@ export default function ChildcareDetailClient({ id }: { id: string }) {
         </div>
 
         {provider.description && (
-          <div className="mt-6 pt-6 border-t border-white/[0.08]">
+          <div className="mt-6 pt-6 border-t border-slate-200">
             <h2 className="font-heading font-bold text-lg text-text mb-2">About</h2>
             <p className="text-text-muted leading-relaxed whitespace-pre-line">{provider.description}</p>
           </div>
         )}
 
-        <div className="mt-6 pt-6 border-t border-white/[0.08] grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mt-6 pt-6 border-t border-slate-200 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-bg rounded-lg p-4">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted uppercase mb-1">
               <MapPin className="w-3.5 h-3.5 text-secondary" /> Approximate Area
@@ -353,7 +353,7 @@ export default function ChildcareDetailClient({ id }: { id: string }) {
           provider.available_hours ||
           provider.age_groups_served.length > 0 ||
           provider.other_dietary_notes) && (
-          <div className="mt-6 pt-6 border-t border-white/[0.08] grid sm:grid-cols-2 gap-4 text-sm">
+          <div className="mt-6 pt-6 border-t border-slate-200 grid sm:grid-cols-2 gap-4 text-sm">
             {provider.age_groups_served.length > 0 && (
               <div>
                 <span className="font-semibold text-text">Age Groups: </span>
@@ -512,7 +512,7 @@ export default function ChildcareDetailClient({ id }: { id: string }) {
                         className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                           active
                             ? 'bg-secondary text-white border-secondary'
-                            : 'bg-surface text-text-muted border-white/[0.12]'
+                            : 'bg-surface text-text-muted border-slate-200'
                         }`}
                       >
                         {day}
@@ -581,7 +581,7 @@ export default function ChildcareDetailClient({ id }: { id: string }) {
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.08]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                 <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(false)}>
                   Cancel
                 </Button>

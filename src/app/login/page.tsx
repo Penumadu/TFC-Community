@@ -316,20 +316,20 @@ function LoginForm() {
       <div id="recaptcha-container" />
 
       {/* Logo */}
-      <div className="text-center mb-8">
-        <Link href="/" className="inline-flex flex-col items-center gap-2.5">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-white to-violet-200 flex items-center justify-center shadow-glow">
-            <span className="text-[#090912] font-heading font-extrabold text-2xl">T</span>
+      <div className="text-center mb-7">
+        <Link href="/" className="inline-flex flex-col items-center gap-2">
+          <div className="w-12 h-12 rounded-xl bg-[#1E3A8A] flex items-center justify-center shadow-md">
+            <span className="text-white font-heading font-extrabold text-2xl">T</span>
           </div>
-          <span className="font-heading font-bold text-white text-xl">TFC Community Portal</span>
+          <span className="font-heading font-bold text-slate-900 text-xl">TFC Community Portal</span>
         </Link>
       </div>
 
       {/* Card */}
-      <div className="bg-gradient-card rounded-[24px] shadow-elevated border border-white/[0.1] overflow-hidden backdrop-blur-xl">
+      <div className="bg-white rounded-2xl shadow-elevated border border-slate-200 overflow-hidden">
         <div className="bg-gradient-assistant px-6 py-5 text-white">
-          <div className="flex items-center gap-3 mb-1">
-            <ShieldCheck className="w-5 h-5 text-violet-200" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 mb-1">
+            <ShieldCheck className="w-5 h-5 text-blue-200" aria-hidden="true" />
             <h1 className="font-heading font-bold text-xl text-white">
               {step === 'otp'
                 ? t('auth.verify_title')
@@ -367,7 +367,7 @@ function LoginForm() {
                 fullWidth
                 loading={loading}
                 onClick={handleGoogleLogin}
-                className="bg-white/[0.06] border-white/15 text-white hover:bg-white/[0.12] hover:text-white"
+                className="bg-white border-slate-300 text-slate-800 hover:bg-slate-50 hover:text-slate-900"
               >
                 <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -406,8 +406,8 @@ function LoginForm() {
                 Continue with Phone
               </Button>
 
-              <div className="my-5 flex items-center gap-4 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
-                <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">OR</span>
+              <div className="my-5 flex items-center gap-4 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">
+                <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold">OR</span>
               </div>
 
               <Button
@@ -420,7 +420,7 @@ function LoginForm() {
               >
                 Continue as Guest (Add Data Only)
               </Button>
-              <p className="text-[11px] text-slate-400 text-center">
+              <p className="text-[11px] text-slate-500 text-center">
                 Guests can submit a Tradesperson, Venue, or Childcare listing. Sign in above to browse &amp; search community data.
               </p>
             </div>

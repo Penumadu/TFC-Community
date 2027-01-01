@@ -295,16 +295,14 @@ export default function DirectoryClient() {
               <button
                 type="button"
                 onClick={() => setFiltersOpen((v) => !v)}
-                className="w-10 h-10 rounded-full bg-[#252C4B] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-violet-400/50 transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:border-slate-400 transition-colors cursor-pointer"
                 aria-label="Toggle filters"
                 title="Toggle filters"
               >
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
-              <Link href="/directory/new" className="btn-primary h-10 px-5 text-sm shadow-glow">
-                <span className="w-5 h-5 rounded-full bg-white text-[#6D28D9] inline-flex items-center justify-center">
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                </span>
+              <Link href="/directory/new" className="btn-primary h-10 px-4 text-sm">
+                <Plus className="w-4 h-4" aria-hidden="true" />
                 {t('directory.list_service')}
               </Link>
             </div>
@@ -377,7 +375,7 @@ export default function DirectoryClient() {
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-white/[0.11]">
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-slate-200">
                 <div className="flex flex-wrap gap-5 items-center">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
@@ -415,7 +413,7 @@ export default function DirectoryClient() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="text-xs font-semibold text-violet-300 hover:text-white cursor-pointer"
+                    className="text-xs font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] cursor-pointer"
                   >
                     Clear all
                   </button>
@@ -429,7 +427,7 @@ export default function DirectoryClient() {
             <section className="mb-6" aria-labelledby="pro-tips-heading">
               <h2
                 id="pro-tips-heading"
-                className="text-sm font-bold text-violet-300 mb-2.5 flex items-center gap-2"
+                className="text-sm font-bold text-[#1D4ED8] mb-2.5 flex items-center gap-2"
               >
                 <span aria-hidden="true">💡</span>
                 GTA Pro-Tips for {formatCategoryLabel(category)}
@@ -451,10 +449,10 @@ export default function DirectoryClient() {
             </div>
           ) : filteredItems.length === 0 ? (
             <Card className="p-14 text-center">
-              <div className="w-16 h-16 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-4">
                 <Users className="w-8 h-8 text-slate-400" aria-hidden="true" />
               </div>
-              <h2 className="font-heading font-bold text-xl text-white mb-2">No Results Found</h2>
+              <h2 className="font-heading font-bold text-xl text-slate-900 mb-2">No Results Found</h2>
               <p className="text-slate-400 mb-6">
                 Try adjusting your filters or broadening your search area.
               </p>
@@ -491,17 +489,17 @@ export default function DirectoryClient() {
           )}
         </div>
 
-        {/* RIGHT SIDEBAR — Analytics & Quick Help (Mockup Signature) */}
+        {/* RIGHT SIDEBAR — Analytics & Quick Help */}
         <aside className="space-y-5" aria-label="Directory insights">
-          {/* Card 1: Coverage Overview with striped inactive bar */}
+          {/* Card 1: Coverage Overview */}
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading font-semibold text-white text-base">
+              <h2 className="font-heading font-semibold text-slate-900 text-base">
                 Directory Overview
               </h2>
               <Link
                 href="/directory/new"
-                className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white"
+                className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#1D4ED8] hover:border-blue-300 transition-colors"
                 aria-label="Add tradesperson"
               >
                 <ArrowUpRight className="w-4 h-4" />
@@ -510,88 +508,76 @@ export default function DirectoryClient() {
 
             <div className="flex items-center gap-2 mb-4">
               <div
-                className="h-10 rounded-xl bg-gradient-to-r from-[#EC4899] via-[#A855F7] to-[#6366F1] shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all"
-                style={{ width: `${Math.max(analytics.teluguPct, 20)}%` }}
+                className="h-3 rounded-full bg-[#1D4ED8] transition-all"
+                style={{ width: `${Math.max(analytics.teluguPct, 18)}%` }}
               />
-              <div className="h-10 flex-1 rounded-xl bg-striped-track border border-white/[0.11]" />
+              <div className="h-3 flex-1 rounded-full bg-slate-200" />
             </div>
 
             <div className="flex items-end justify-between">
               <div>
-                <div className="text-2xl font-heading font-bold text-white">
+                <div className="text-2xl font-heading font-bold text-slate-900">
                   {analytics.teluguCount}
                 </div>
-                <div className="text-xs text-slate-400">Telugu-Speaking</div>
+                <div className="text-xs text-slate-500">Telugu-Speaking</div>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-heading font-bold text-white">
+                <div className="text-2xl font-heading font-bold text-slate-900">
                   {analytics.total}
                 </div>
-                <div className="text-xs text-slate-400">Total Active</div>
+                <div className="text-xs text-slate-500">Total Active</div>
               </div>
             </div>
           </Card>
 
-          {/* Card 2: Trust & Availability Breakdown with dashed connectors */}
+          {/* Card 2: Trust & Availability Breakdown */}
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading font-semibold text-white text-base">
+              <h2 className="font-heading font-semibold text-slate-900 text-base">
                 Trust Breakdown
               </h2>
               <Link
                 href="/profile#trust"
-                className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white"
+                className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#1D4ED8] hover:border-blue-300 transition-colors"
                 aria-label="View Circle of Trust"
               >
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div className="h-10 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#A3E635]" />
-              <div className="h-10 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FACC15]" />
-              <div className="h-10 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399]" />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 my-2">
-              <div className="flex justify-center">
-                <div className="h-5 border-l border-dashed border-fuchsia-400/50" />
-              </div>
-              <div className="flex justify-center">
-                <div className="h-5 border-l border-dashed border-amber-400/50" />
-              </div>
-              <div className="flex justify-center">
-                <div className="h-5 border-l border-dashed border-emerald-400/50" />
-              </div>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <div className="h-2.5 rounded-full bg-[#1E3A8A]" />
+              <div className="h-2.5 rounded-full bg-[#D97706]" />
+              <div className="h-2.5 rounded-full bg-[#0F766E]" />
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <div className="text-xl font-heading font-bold text-white">
+              <div className="rounded-lg bg-slate-50 border border-slate-200/80 py-2.5">
+                <div className="text-lg font-heading font-bold text-slate-900">
                   {analytics.vouchedCount}
                 </div>
-                <div className="text-[11px] text-slate-400">Vouched</div>
+                <div className="text-[11px] text-slate-500">Vouched</div>
               </div>
-              <div>
-                <div className="text-xl font-heading font-bold text-white">
+              <div className="rounded-lg bg-slate-50 border border-slate-200/80 py-2.5">
+                <div className="text-lg font-heading font-bold text-slate-900">
                   {analytics.emergencyCount}
                 </div>
-                <div className="text-[11px] text-slate-400">24/7 Pros</div>
+                <div className="text-[11px] text-slate-500">24/7 Pros</div>
               </div>
-              <div>
-                <div className="text-xl font-heading font-bold text-white">
+              <div className="rounded-lg bg-slate-50 border border-slate-200/80 py-2.5">
+                <div className="text-lg font-heading font-bold text-slate-900">
                   {TRADE_CATEGORIES.length}
                 </div>
-                <div className="text-[11px] text-slate-400">Categories</div>
+                <div className="text-[11px] text-slate-500">Categories</div>
               </div>
             </div>
           </Card>
 
-          {/* Card 3: Glowing Purple Assistant / Quick Actions Card */}
-          <div className="rounded-[24px] p-5 bg-gradient-assistant border border-violet-300/25 shadow-[0_18px_48px_rgba(124,58,237,0.32)]">
+          {/* Card 3: Executive Assistant / Quick Actions Card */}
+          <div className="rounded-2xl p-5 bg-gradient-assistant shadow-elevated">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
                 </div>
                 <h2 className="font-heading font-semibold text-white text-base">
@@ -604,19 +590,19 @@ export default function DirectoryClient() {
               <button
                 type="button"
                 onClick={() => setEmergencyOnly((v) => !v)}
-                className="text-left p-3.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all cursor-pointer"
+                className="text-left p-3.5 rounded-xl bg-white/12 border border-white/20 hover:bg-white/20 transition-all cursor-pointer"
               >
-                <Zap className="w-5 h-5 text-amber-300 mb-3" aria-hidden="true" />
+                <Zap className="w-5 h-5 text-amber-300 mb-2.5" aria-hidden="true" />
                 <div className="font-semibold text-xs text-white">Emergency 24/7</div>
-                <div className="text-[11px] text-white/70 mt-0.5">Filter urgent pros</div>
+                <div className="text-[11px] text-blue-100 mt-0.5">Filter urgent pros</div>
               </button>
               <Link
                 href="/directory/new"
-                className="text-left p-3.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all"
+                className="text-left p-3.5 rounded-xl bg-white/12 border border-white/20 hover:bg-white/20 transition-all"
               >
-                <HeartHandshake className="w-5 h-5 text-emerald-300 mb-3" aria-hidden="true" />
+                <HeartHandshake className="w-5 h-5 text-emerald-300 mb-2.5" aria-hidden="true" />
                 <div className="font-semibold text-xs text-white">List a Service</div>
-                <div className="text-[11px] text-white/70 mt-0.5">Join directory</div>
+                <div className="text-[11px] text-blue-100 mt-0.5">Join directory</div>
               </Link>
             </div>
 
@@ -640,12 +626,12 @@ export default function DirectoryClient() {
                 value={aiQuickInput}
                 onChange={(e) => setAiQuickInput(e.target.value)}
                 placeholder="Ask TFC AI anything..."
-                className="w-full pl-4 pr-11 py-2.5 rounded-full bg-black/25 border border-white/20 text-sm text-white placeholder:text-white/65 outline-none focus:border-white/50"
+                className="w-full pl-4 pr-11 py-2.5 rounded-lg bg-white text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-300"
                 aria-label="Ask TFC AI anything"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] flex items-center justify-center text-white hover:brightness-110 transition-all cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md bg-[#1E3A8A] text-white flex items-center justify-center hover:bg-[#1D4ED8] transition-colors cursor-pointer"
                 aria-label="Ask TFC AI"
                 title="Ask TFC AI"
               >
@@ -692,7 +678,7 @@ function TradespersonCard({
           {canEdit && (
             <Link
               href={`/directory/${t.id}`}
-              className="w-7 h-7 rounded-full bg-[#252C4B]/90 border border-white/15 text-slate-300 hover:text-white hover:border-violet-400/60 flex items-center justify-center transition-colors"
+              className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#1D4ED8] hover:border-blue-300 flex items-center justify-center transition-colors shadow-2xs"
               title="Edit tradesperson"
               aria-label={`Edit ${displayTitle}`}
             >
@@ -708,7 +694,7 @@ function TradespersonCard({
                 e.stopPropagation()
                 onDelete()
               }}
-              className="w-7 h-7 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 hover:bg-red-500/35 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+              className="w-7 h-7 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
               title="Delete tradesperson (Admin only)"
               aria-label={`Delete ${displayTitle}`}
             >
@@ -719,25 +705,25 @@ function TradespersonCard({
       )}
       <Link href={`/directory/${t.id}`} className="block group h-full">
         <Card hover className="p-5 h-full flex flex-col items-center text-center">
-          {/* Centered Gradient-Ring Avatar (Mockup Signature) */}
+          {/* Clean Executive Avatar */}
           <div className="relative mb-3.5">
-            <div className={`w-16 h-16 rounded-full p-[3px] ${ringClass} group-hover:scale-105 transition-transform`}>
-              <div className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-white font-heading font-bold text-xl">
+            <div className={`w-14 h-14 rounded-full p-[2px] ${ringClass} group-hover:scale-105 transition-transform`}>
+              <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-[#1E3A8A] font-heading font-bold text-lg">
                 {displayTitle[0]?.toUpperCase() || 'T'}
               </div>
             </div>
-            <span className="absolute bottom-0.5 right-0.5 p-0.5 rounded-full bg-[#212742]">
+            <span className="absolute bottom-0 right-0 p-0.5 rounded-full bg-white">
               <StatusDot status={profile.availability} />
             </span>
           </div>
 
-          <h3 className="font-heading font-bold text-base text-white group-hover:text-violet-300 transition-colors line-clamp-1">
+          <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-[#1D4ED8] transition-colors line-clamp-1">
             {displayTitle}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">
+          <p className="text-xs text-slate-500 mt-0.5 line-clamp-1 font-medium">
             {categoryLabel}
           </p>
-          <p className="inline-flex items-center justify-center gap-1 text-[11px] text-violet-300/90 mt-1 line-clamp-1">
+          <p className="inline-flex items-center justify-center gap-1 text-[11px] text-[#0F766E] mt-1 line-clamp-1 font-medium">
             <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>Added by {addedByName}</span>
           </p>
@@ -765,23 +751,23 @@ function TradespersonCard({
             />
           )}
 
-          {/* 3-Column Bottom Meta Row (Mockup Signature) */}
-          <div className="grid grid-cols-3 gap-2 w-full mt-auto pt-3.5 border-t border-white/[0.11] text-center">
+          {/* 3-Column Bottom Meta Row */}
+          <div className="grid grid-cols-3 gap-2 w-full mt-auto pt-3.5 border-t border-slate-100 text-center">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">Town</div>
-              <div className="text-xs font-semibold text-slate-200 truncate mt-0.5">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Town</div>
+              <div className="text-xs font-semibold text-slate-700 truncate mt-0.5">
                 {townLabel}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">Trade</div>
-              <div className="text-xs font-semibold text-slate-200 truncate mt-0.5">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Trade</div>
+              <div className="text-xs font-semibold text-slate-700 truncate mt-0.5">
                 {categoryLabel}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">Rate</div>
-              <div className="text-xs font-semibold text-violet-300 truncate mt-0.5">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Rate</div>
+              <div className="text-xs font-semibold text-[#1D4ED8] truncate mt-0.5">
                 {rateLabel}
               </div>
             </div>
@@ -804,22 +790,22 @@ export function ProTipCard({ tip, locale }: { tip: ProTip; locale: string }) {
   const body = locale === 'te' && tip.body_te ? tip.body_te : tip.body_en
 
   return (
-    <details className="group bg-violet-500/10 border border-violet-400/25 rounded-2xl overflow-hidden">
-      <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none select-none hover:bg-violet-500/15 transition-colors">
+    <details className="group bg-blue-50/70 border border-blue-200 rounded-xl overflow-hidden">
+      <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none select-none hover:bg-blue-50 transition-colors">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-violet-200 bg-violet-500/25 px-2.5 py-0.5 rounded-full">
+          <span className="text-xs font-semibold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">
             {tipTypeLabel[tip.tip_type] ?? '💡 Pro Tip'}
           </span>
-          <span className="font-semibold text-white text-sm">{title}</span>
+          <span className="font-semibold text-slate-900 text-sm">{title}</span>
           {tip.gta_avg_rate && (
-            <span className="text-xs text-slate-400 ml-1">~${tip.gta_avg_rate}</span>
+            <span className="text-xs text-slate-500 ml-1">~${tip.gta_avg_rate}</span>
           )}
         </div>
-        <span className="text-slate-400 text-xs group-open:rotate-180 transition-transform" aria-hidden="true">
+        <span className="text-slate-500 text-xs group-open:rotate-180 transition-transform" aria-hidden="true">
           ▼
         </span>
       </summary>
-      <div className="px-4 pb-4 pt-2 text-sm text-slate-300 whitespace-pre-line leading-relaxed border-t border-white/[0.13]">
+      <div className="px-4 pb-4 pt-2 text-sm text-slate-700 whitespace-pre-line leading-relaxed border-t border-blue-100 bg-white">
         {body}
       </div>
     </details>

@@ -434,7 +434,7 @@ export default function ProfileClient() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6 border-b border-white/[0.12]">
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-slate-200">
         {[
           { id: 'settings' as const, label: t('profile.tab_settings'), icon: UserCheck },
           { id: 'trust' as const, label: t('profile.tab_trust'), icon: ShieldCheck },
@@ -537,7 +537,7 @@ export default function ProfileClient() {
                   className={`p-4 rounded-xl border ${
                     step.done
                       ? 'bg-success-light border-success/30'
-                      : 'bg-bg border-white/[0.12]'
+                      : 'bg-bg border-slate-200'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
@@ -574,7 +574,7 @@ export default function ProfileClient() {
                   {receivedVouches.map((v) => (
                     <div
                       key={v.id}
-                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-bg border border-white/[0.08]"
+                      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-bg border border-slate-200"
                     >
                       <div>
                         <div className="font-medium text-sm text-text">{v.voucher_name}</div>
@@ -612,7 +612,7 @@ export default function ProfileClient() {
               </div>
             )}
 
-            <form onSubmit={handleGiveVouch} className="pt-4 border-t border-white/[0.08] space-y-3">
+            <form onSubmit={handleGiveVouch} className="pt-4 border-t border-slate-200 space-y-3">
               <h3 className="text-sm font-semibold text-text">Vouch for a Member</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 <select
@@ -643,7 +643,7 @@ export default function ProfileClient() {
             </form>
 
             {sentVouches.length > 0 && (
-              <div className="pt-4 border-t border-white/[0.08]">
+              <div className="pt-4 border-t border-slate-200">
                 <h3 className="text-xs font-semibold uppercase text-text-muted mb-2">
                   Vouches You Sent ({sentVouches.length})
                 </h3>
@@ -851,7 +851,7 @@ export default function ProfileClient() {
                   </div>
 
                   {hs.status === 'unlocked' && hs.unlocked_contact && (
-                    <div className="mt-4 pt-3 border-t border-white/[0.08] flex flex-wrap gap-4 text-sm bg-success-light rounded-lg p-3">
+                    <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-4 text-sm bg-success-light rounded-lg p-3">
                       {hs.unlocked_contact.phone && (
                         <a href={`tel:${hs.unlocked_contact.phone}`} className="inline-flex items-center gap-1.5 text-success-dark font-medium">
                           <Phone className="w-4 h-4" />

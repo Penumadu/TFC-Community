@@ -73,156 +73,138 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
       <main id="main-content">
         {/* HERO */}
         <section
-          className="relative overflow-hidden bg-gradient-hero border-b border-white/[0.1]"
+          className="relative overflow-hidden bg-gradient-hero border-b border-slate-200"
           aria-labelledby="hero-heading"
         >
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <div className="absolute -top-24 right-0 w-[30rem] h-[30rem] rounded-full bg-violet-600/20 blur-[120px]" />
-            <div className="absolute bottom-0 left-0 w-[24rem] h-[24rem] rounded-full bg-fuchsia-600/15 blur-[110px]" />
-          </div>
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div className="grid lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 bg-violet-500/15 border border-violet-400/35 text-violet-200 rounded-full px-4 py-1.5 text-xs font-semibold mb-6 animate-fade-in">
-                  <span className="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-blue-50 rounded-full px-4 py-1.5 text-xs font-semibold mb-6 animate-fade-in">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
                   {t('home.badge')}
                 </div>
 
                 <h1
                   id="hero-heading"
-                  className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6 animate-fade-in text-white tracking-tight"
+                  className="font-heading text-4xl sm:text-5xl lg:text-5xl font-bold leading-[1.12] mb-5 animate-fade-in text-white tracking-tight"
                 >
                   {t('home.hero_title')}
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-9 max-w-2xl animate-fade-in">
+                <p className="text-base sm:text-lg text-blue-100 leading-relaxed mb-8 max-w-2xl animate-fade-in">
                   {t('home.hero_subtitle')}
                 </p>
 
                 <div className="flex flex-wrap gap-3.5 animate-fade-in">
                   <Link
                     href="/directory"
-                    className="btn-primary h-12 px-7 text-base shadow-glow"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-white text-[#1E3A8A] hover:bg-blue-50 font-semibold text-sm shadow-sm transition-colors"
                   >
                     {t('home.hero_cta_primary')}
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/venues"
-                    className="btn-outline h-12 px-7 text-base"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-white/10 text-white border border-white/30 hover:bg-white/20 font-semibold text-sm transition-colors"
                   >
                     {t('home.hero_cta_secondary')}
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap gap-x-6 gap-y-2.5 mt-9 text-xs sm:text-sm text-slate-400">
+                <div className="flex flex-wrap gap-x-6 gap-y-2.5 mt-8 text-xs sm:text-sm text-blue-100/90">
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 text-emerald-300" aria-hidden="true" />
                     Phone &amp; peer-verified network
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle className="w-4 h-4 text-violet-400" aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 text-sky-300" aria-hidden="true" />
                     HRPS VSC verified childcare
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle className="w-4 h-4 text-fuchsia-400" aria-hidden="true" />
+                    <CheckCircle className="w-4 h-4 text-teal-300" aria-hidden="true" />
                     Two-way handshake privacy
                   </span>
                 </div>
               </div>
 
-              {/* Right Column — Mockup-inspired Analytics + Glowing Assistant Widget */}
-              <div className="lg:col-span-5 space-y-5">
+              {/* Right Column — Crisp Executive Overview + Quick Access */}
+              <div className="lg:col-span-5 space-y-4">
                 {/* Community Pulse Widget */}
-                <Card className="p-6" aria-label="Community statistics">
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="font-heading font-semibold text-white text-base">
+                <Card className="p-6 shadow-elevated border-white/20" aria-label="Community statistics">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-heading font-semibold text-slate-900 text-base">
                       Community Overview
                     </span>
                     <Link
                       href="/directory"
-                      className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:border-violet-400/50 transition-colors"
+                      className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#1D4ED8] hover:border-blue-300 transition-colors"
                       aria-label="Open directory"
                     >
                       <ArrowUpRight className="w-4 h-4" />
                     </Link>
                   </div>
 
-                  {/* Multi-segment luminous gradient bar with dashed connectors */}
-                  <div className="grid grid-cols-3 gap-2 mb-2">
-                    <div className="h-11 rounded-xl bg-gradient-to-r from-[#EC4899] via-[#A855F7] to-[#8B5CF6] shadow-[0_0_20px_rgba(236,72,153,0.3)]" />
-                    <div className="h-11 rounded-xl bg-gradient-to-r from-[#F97316] to-[#FACC15] shadow-[0_0_20px_rgba(249,115,22,0.25)]" />
-                    <div className="h-11 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] shadow-[0_0_20px_rgba(56,189,248,0.25)]" />
+                  {/* Clean executive segmented bar */}
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    <div className="h-2.5 rounded-full bg-[#1E3A8A]" />
+                    <div className="h-2.5 rounded-full bg-[#0F766E]" />
+                    <div className="h-2.5 rounded-full bg-[#D97706]" />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 my-2">
-                    <div className="flex justify-center">
-                      <div className="h-5 border-l border-dashed border-fuchsia-400/50" />
-                    </div>
-                    <div className="flex justify-center">
-                      <div className="h-5 border-l border-dashed border-amber-400/50" />
-                    </div>
-                    <div className="flex justify-center">
-                      <div className="h-5 border-l border-dashed border-emerald-400/50" />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="grid grid-cols-3 gap-3 text-center">
                     {[
                       { value: liveStats.members, label: t('home.stats_members') },
                       { value: liveStats.tradespeople, label: t('home.stats_tradespeople') },
                       { value: liveStats.venues, label: t('home.stats_venues') },
                     ].map(({ value, label }) => (
-                      <div key={label}>
-                        <div className="text-2xl font-heading font-bold text-white">
+                      <div key={label} className="rounded-xl bg-slate-50 border border-slate-200/80 py-3 px-2">
+                        <div className="text-2xl font-heading font-bold text-slate-900">
                           {typeof value === 'number' ? value.toLocaleString() : '—'}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5 leading-tight">{label}</div>
+                        <div className="text-[11px] text-slate-500 mt-0.5 leading-tight font-medium">{label}</div>
                       </div>
                     ))}
                   </div>
                 </Card>
 
-                {/* Glowing Purple Quick-Help Card (Mockup bottom-right widget) */}
-                <div className="rounded-[24px] p-6 bg-gradient-assistant border border-violet-300/25 shadow-[0_18px_48px_rgba(124,58,237,0.35)]">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
-                        <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
+                {/* Quick Actions Card */}
+                <Card className="p-5 shadow-elevated">
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center">
+                        <Sparkles className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
                       </div>
-                      <span className="font-heading font-semibold text-white text-base">
-                        How can we help today?
+                      <span className="font-heading font-semibold text-slate-900 text-sm">
+                        Quick Access
                       </span>
                     </div>
                     <Link
                       href={isAuthenticated ? '/directory' : '/login'}
-                      className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white hover:bg-white/25 transition-colors"
-                      aria-label="Explore portal"
+                      className="text-xs font-semibold text-[#1D4ED8] hover:underline"
                     >
-                      <ArrowUpRight className="w-4 h-4" />
+                      Explore →
                     </Link>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <Link
                       href="/directory?emergency=true"
-                      className="p-4 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all text-white"
+                      className="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 hover:bg-orange-50 transition-colors"
                     >
-                      <Zap className="w-5 h-5 text-amber-300 mb-3" aria-hidden="true" />
-                      <div className="font-semibold text-sm text-white">24/7 Emergency</div>
-                      <div className="text-xs text-white/70 mt-0.5">Urgent Halton pros</div>
+                      <Zap className="w-4 h-4 text-orange-600 mb-2" aria-hidden="true" />
+                      <div className="font-semibold text-sm text-slate-900">24/7 Emergency</div>
+                      <div className="text-xs text-slate-600 mt-0.5">Urgent Halton pros</div>
                     </Link>
                     <Link
                       href="/childcare"
-                      className="p-4 rounded-2xl bg-white/12 backdrop-blur-md border border-white/15 hover:bg-white/20 transition-all text-white"
+                      className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 hover:bg-teal-50 transition-colors"
                     >
-                      <ShieldCheck className="w-5 h-5 text-emerald-300 mb-3" aria-hidden="true" />
-                      <div className="font-semibold text-sm text-white">VSC Childcare</div>
-                      <div className="text-xs text-white/70 mt-0.5">Verified sitters</div>
+                      <ShieldCheck className="w-4 h-4 text-teal-700 mb-2" aria-hidden="true" />
+                      <div className="font-semibold text-sm text-slate-900">VSC Childcare</div>
+                      <div className="text-xs text-slate-600 mt-0.5">Verified sitters</div>
                     </Link>
                   </div>
-                </div>
+                </Card>
               </div>
             </div>
           </div>
@@ -243,19 +225,17 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {modules.map((mod) => (
                 <Link key={mod.href} href={mod.href} className="group block">
-                  <Card hover className="h-full p-6 flex flex-col items-center text-center" as="article">
-                    <div className={`w-16 h-16 rounded-full p-[2.5px] ${mod.ringClass} mb-4 group-hover:scale-105 transition-transform`}>
-                      <div className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center">
-                        <mod.icon className="w-7 h-7 text-white" aria-hidden="true" />
-                      </div>
+                  <Card hover className="h-full p-6 flex flex-col items-start text-left" as="article">
+                    <div className={`w-12 h-12 rounded-xl ${mod.ringClass} flex items-center justify-center mb-4 shadow-xs`}>
+                      <mod.icon className="w-6 h-6 text-white" aria-hidden="true" />
                     </div>
-                    <h3 className="font-heading font-bold text-lg text-white mb-2 group-hover:text-violet-300 transition-colors">
+                    <h3 className="font-heading font-bold text-lg text-slate-900 mb-2 group-hover:text-[#1D4ED8] transition-colors">
                       {t(mod.titleKey)}
                     </h3>
-                    <p className="text-slate-400 text-sm leading-relaxed mb-5">
+                    <p className="text-slate-600 text-sm leading-relaxed mb-5">
                       {mod.description}
                     </p>
-                    <div className="flex flex-wrap justify-center gap-1.5 mt-auto pt-4 border-t border-white/[0.11] w-full">
+                    <div className="flex flex-wrap gap-1.5 mt-auto pt-4 border-t border-slate-100 w-full">
                       {mod.badges.map((badge) => (
                         <Badge key={badge.text} variant={badge.variant}>
                           {badge.text}
@@ -270,7 +250,7 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
         </section>
 
         {/* CIRCLE OF TRUST */}
-        <section className="py-16 md:py-20 border-t border-white/[0.1]" aria-labelledby="trust-heading">
+        <section className="py-16 md:py-20 border-t border-slate-200 bg-white" aria-labelledby="trust-heading">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-2 gap-10 items-center">
               <div>
@@ -280,22 +260,22 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
                 <h2 id="trust-heading" className="section-title mb-3">
                   {t('home.trust_heading')}
                 </h2>
-                <p className="text-slate-400 leading-relaxed mb-7">
+                <p className="text-slate-600 leading-relaxed mb-7">
                   Every member goes through a verified onboarding process designed specifically
                   to protect families — especially children.
                 </p>
                 <div className="space-y-3.5">
                   {tiers.map((tier) => (
-                    <Card key={tier.label} className="p-4 flex gap-4 items-start">
+                    <Card key={tier.label} className="p-4 flex gap-4 items-start bg-slate-50/70">
                       <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 ${tier.color}`}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0 ${tier.color}`}
                         aria-hidden="true"
                       >
                         {tier.num}
                       </div>
                       <div>
-                        <div className="font-semibold text-white">{tier.label}</div>
-                        <div className="text-sm text-slate-400 mt-0.5">{tier.description}</div>
+                        <div className="font-semibold text-slate-900">{tier.label}</div>
+                        <div className="text-sm text-slate-600 mt-0.5">{tier.description}</div>
                       </div>
                     </Card>
                   ))}
@@ -303,21 +283,21 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
               </div>
 
               <Card elevated className="p-8">
-                <h3 className="font-heading font-bold text-xl text-white mb-6">
+                <h3 className="font-heading font-bold text-xl text-slate-900 mb-6">
                   Privacy-First Architecture
                 </h3>
                 <ul className="space-y-5">
                   {privacyFeatures.map((f) => (
                     <li key={f.title} className="flex gap-3.5">
                       <div
-                        className="w-9 h-9 rounded-full bg-violet-500/15 border border-violet-400/30 flex items-center justify-center flex-shrink-0 mt-0.5"
+                        className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5"
                         aria-hidden="true"
                       >
-                        <f.icon className="w-4 h-4 text-violet-300" />
+                        <f.icon className="w-4 h-4 text-[#1D4ED8]" />
                       </div>
                       <div>
-                        <div className="font-semibold text-sm text-white">{f.title}</div>
-                        <div className="text-xs text-slate-400 mt-0.5 leading-relaxed">{f.description}</div>
+                        <div className="font-semibold text-sm text-slate-900">{f.title}</div>
+                        <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">{f.description}</div>
                       </div>
                     </li>
                   ))}
@@ -328,17 +308,17 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
         </section>
 
         {/* CTA */}
-        <section className="py-16 px-4" aria-labelledby="cta-heading">
-          <div className="max-w-5xl mx-auto rounded-[28px] bg-gradient-assistant border border-violet-300/25 p-10 md:p-14 text-center shadow-[0_20px_60px_rgba(124,58,237,0.32)]">
+        <section className="py-16 px-4 bg-slate-50" aria-labelledby="cta-heading">
+          <div className="max-w-5xl mx-auto rounded-2xl bg-gradient-assistant p-10 md:p-14 text-center shadow-elevated">
             <h2 id="cta-heading" className="font-heading text-3xl md:text-4xl font-bold text-white mb-4">
               {t('home.cta_heading')}
             </h2>
-            <p className="text-white/85 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
+            <p className="text-blue-100 text-base sm:text-lg mb-8 max-w-2xl mx-auto">
               {t('home.cta_subtitle')}
             </p>
             <Link
               href={isAuthenticated ? '/directory' : '/login'}
-              className="inline-flex items-center justify-center gap-2.5 h-12 px-8 text-base font-semibold rounded-full bg-white text-[#212742] hover:bg-violet-50 hover:text-[#212742] shadow-elevated transition-all active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-8 text-base font-semibold rounded-lg bg-white text-[#1E3A8A] hover:bg-blue-50 shadow-sm transition-colors"
             >
               {isAuthenticated ? t('home.cta_button_auth') : t('home.cta_button')}
               <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -348,15 +328,15 @@ export default function HomeClient({ isAuthenticated: authProp, stats }: HomeCli
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-white/[0.1] bg-[#161A2E] text-slate-400 py-10" role="contentinfo">
+      <footer className="border-t border-slate-200 bg-white text-slate-600 py-10" role="contentinfo">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
-            <div className="font-heading font-bold text-white text-base">
+            <div className="font-heading font-bold text-slate-900 text-base">
               TFC Community Portal
             </div>
             <div>
               Serving Telugu families in{' '}
-              <span className="text-violet-300 font-medium">
+              <span className="text-[#1D4ED8] font-medium">
                 Milton · Oakville · Burlington · Halton Hills
               </span>
             </div>
@@ -429,19 +409,19 @@ const modules: {
 const tiers = [
   {
     num: '1',
-    color: 'bg-gradient-to-br from-violet-500 to-indigo-600',
+    color: 'bg-[#1E3A8A]',
     label: 'Tier 1 — Verified Member',
     description: 'Canadian mobile number or verified account. Can browse all directories.',
   },
   {
     num: '2',
-    color: 'bg-gradient-to-br from-fuchsia-500 to-violet-600',
+    color: 'bg-[#1D4ED8]',
     label: 'Tier 2 — Community Poster',
     description: 'Requires 2 peer vouches from established members. Unlocks trusted poster status.',
   },
   {
     num: '3',
-    color: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+    color: 'bg-[#0F766E]',
     label: 'Tier 3 — VSC Verified',
     description: 'HRPS Vulnerable Sector Check submitted and admin-approved for childcare.',
   },

@@ -355,7 +355,7 @@ export default function CoopClient() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-8 border-b border-white/[0.12]">
+      <div className="flex gap-2 mb-8 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setActiveTab('banking')}
@@ -443,7 +443,7 @@ export default function CoopClient() {
               </Button>
             </Card>
           ) : (
-            <div className="bg-surface border border-white/[0.08] rounded-xl shadow-sm overflow-hidden">
+            <div className="bg-surface border border-slate-200 rounded-xl shadow-sm overflow-hidden">
               <ul className="divide-y divide-white/[0.07]" role="list">
                 {ledger.map((entry) => {
                   const isParent = user?.uid === entry.parent_id
@@ -465,7 +465,7 @@ export default function CoopClient() {
                         <div
                           className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                             entry.declined
-                              ? 'bg-white/[0.06] text-gray-400'
+                              ? 'bg-slate-100 text-gray-400'
                               : isCreditForMe
                                 ? 'bg-success/10 text-success'
                                 : 'bg-danger/10 text-danger'
@@ -546,7 +546,7 @@ export default function CoopClient() {
       ) : (
         <div className="space-y-6">
           {/* Filters */}
-          <div className="bg-surface border border-white/[0.08] rounded-xl shadow-card p-4 grid sm:grid-cols-3 gap-4">
+          <div className="bg-surface border border-slate-200 rounded-xl shadow-card p-4 grid sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
               <input
@@ -634,7 +634,7 @@ export default function CoopClient() {
                     <p className="text-sm text-text-muted">{match.notes}</p>
                   )}
 
-                  <div className="pt-3 mt-auto border-t border-white/[0.08]">
+                  <div className="pt-3 mt-auto border-t border-slate-200">
                     <HandshakeButton
                       responderId={match.parent_a_id}
                       responderName={match.parent_name || 'Parent'}
@@ -755,7 +755,7 @@ export default function CoopClient() {
                   onChange={(e) => setTxForm((p) => ({ ...p, description: e.target.value }))}
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-white/[0.08]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                 <Button type="button" variant="outline" size="sm" onClick={() => setLogModalOpen(false)}>
                   Cancel
                 </Button>
@@ -857,7 +857,7 @@ export default function CoopClient() {
                         className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                           active
                             ? 'bg-secondary text-white border-secondary'
-                            : 'bg-surface text-text-muted border-white/[0.12]'
+                            : 'bg-surface text-text-muted border-slate-200'
                         }`}
                       >
                         {day}
@@ -880,7 +880,7 @@ export default function CoopClient() {
                   onChange={(e) => setBusForm((p) => ({ ...p, notes: e.target.value }))}
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-white/[0.08]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                 <Button type="button" variant="outline" size="sm" onClick={() => setBusModalOpen(false)}>
                   Cancel
                 </Button>

@@ -55,38 +55,38 @@ export default async function PortalLayout({
         {!isGuest && <PortalRail isAdmin={isAdmin} />}
         <main id="main-content" className="flex-1 min-w-0">
           {isGuest && (
-            <div className="bg-violet-500/15 border-b border-violet-400/30 px-4 py-3">
+            <div className="bg-blue-50 border-b border-blue-200 px-4 py-3">
               <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                <div className="flex flex-wrap items-center gap-2 text-violet-100">
-                  <span className="px-2.5 py-0.5 rounded-full bg-violet-500/30 border border-violet-300/40 font-semibold text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-slate-800">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-100 border border-blue-300 text-blue-900 font-semibold text-xs">
                     Guest Mode · Add Data Only
                   </span>
-                  <span className="text-slate-300">
+                  <span className="text-slate-600">
                     You can submit new listings below. Sign in to browse &amp; search community data.
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/directory/new"
-                    className="px-3 py-1 rounded-full bg-[#252C4B] border border-white/15 text-slate-200 hover:text-white hover:border-violet-400/50 text-xs font-medium"
+                    className="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:text-slate-900 hover:border-blue-400 text-xs font-medium"
                   >
                     + Tradesperson
                   </Link>
                   <Link
                     href="/venues/new"
-                    className="px-3 py-1 rounded-full bg-[#252C4B] border border-white/15 text-slate-200 hover:text-white hover:border-violet-400/50 text-xs font-medium"
+                    className="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:text-slate-900 hover:border-blue-400 text-xs font-medium"
                   >
                     + Venue
                   </Link>
                   <Link
                     href="/childcare/new"
-                    className="px-3 py-1 rounded-full bg-[#252C4B] border border-white/15 text-slate-200 hover:text-white hover:border-violet-400/50 text-xs font-medium"
+                    className="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:text-slate-900 hover:border-blue-400 text-xs font-medium"
                   >
                     + Childcare
                   </Link>
                   <Link
                     href="/login"
-                    className="px-3 py-1 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white text-xs font-semibold hover:brightness-110"
+                    className="px-3 py-1 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF]"
                   >
                     Sign In
                   </Link>
@@ -98,7 +98,7 @@ export default async function PortalLayout({
         </main>
       </div>
       <footer
-        className="border-t border-white/[0.1] bg-[#161A2E]/90 text-slate-500 py-5 text-center text-xs"
+        className="border-t border-slate-200 bg-white text-slate-500 py-5 text-center text-xs"
         role="contentinfo"
       >
         <span>TFC Community Portal — Halton Region &amp; GTA</span>

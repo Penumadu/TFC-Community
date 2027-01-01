@@ -96,15 +96,15 @@ export default function Header({
   return (
     <header
       className={clsx(
-        'sticky top-0 z-50 safe-top transition-all duration-300',
+        'sticky top-0 z-50 safe-top transition-all duration-200',
         scrolled
-          ? 'bg-[#181D34]/92 backdrop-blur-xl border-b border-white/[0.13] shadow-[0_8px_30px_rgba(0,0,0,0.5)]'
-          : 'bg-[#161A2E]/80 backdrop-blur-md border-b border-white/[0.1]'
+          ? 'bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm'
+          : 'bg-white border-b border-slate-200'
       )}
       role="banner"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 gap-4">
+        <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo */}
           <Link
             href="/"
@@ -112,26 +112,26 @@ export default function Header({
             aria-label="TFC Community Portal – Home"
           >
             <div
-              className="w-10 h-10 rounded-xl bg-gradient-to-br from-white to-violet-200 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.35)] group-hover:scale-105 transition-transform"
+              className="w-9 h-9 rounded-lg bg-[#1E3A8A] flex items-center justify-center shadow-xs group-hover:bg-[#1D4ED8] transition-colors"
               aria-hidden="true"
             >
-              <span className="text-[#090912] font-heading font-extrabold text-xl leading-none tracking-tighter">
+              <span className="text-white font-heading font-extrabold text-lg leading-none tracking-tight">
                 T
               </span>
             </div>
             <div className="hidden sm:block">
-              <span className="font-heading font-bold text-white text-base leading-tight tracking-tight block">
+              <span className="font-heading font-bold text-slate-900 text-base leading-tight tracking-tight block">
                 TFC
               </span>
-              <span className="block text-[11px] text-slate-400 leading-tight -mt-0.5">
+              <span className="block text-[11px] text-slate-500 leading-tight -mt-0.5">
                 Community Portal
               </span>
             </div>
           </Link>
 
-          {/* Centered Dark Pill Navigation Bar (Mockup Signature) */}
+          {/* Clean Segmented Navigation Bar */}
           <nav
-            className="hidden md:flex items-center gap-1 bg-[#212742]/90 border border-white/[0.11] rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            className="hidden md:flex items-center gap-1 bg-slate-100 border border-slate-200/80 rounded-xl p-1"
             role="navigation"
             aria-label="Main navigation"
           >
@@ -144,10 +144,10 @@ export default function Header({
                   key={key}
                   href={href}
                   className={clsx(
-                    'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
+                    'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-150',
                     active
-                      ? 'bg-violet-500/18 text-white border border-violet-400/60 shadow-[0_0_16px_rgba(139,92,246,0.28)]'
-                      : 'text-slate-400 border border-transparent hover:text-white hover:bg-white/[0.05]'
+                      ? 'bg-white text-[#1E3A8A] font-semibold shadow-xs border border-slate-200/80'
+                      : 'text-slate-600 border border-transparent hover:text-slate-900 hover:bg-white/60'
                   )}
                   aria-current={active ? 'page' : undefined}
                 >
@@ -157,17 +157,17 @@ export default function Header({
             })}
           </nav>
 
-          {/* Right Circular Icon Utility Controls */}
+          {/* Right Utility Controls */}
           <div className="flex items-center gap-2">
             {/* Ask TFC AI Quick Trigger */}
             <button
               type="button"
               onClick={() => openChat()}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/45 text-xs font-semibold hover:bg-violet-500/35 hover:text-white transition-all cursor-pointer shadow-[0_0_14px_rgba(139,92,246,0.22)]"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-blue-50 text-[#1D4ED8] border border-blue-200 text-xs font-semibold hover:bg-blue-100 hover:border-blue-300 transition-colors cursor-pointer"
               aria-label="Ask TFC AI Assistant"
               title="Ask TFC AI (⌘K)"
             >
-              <Sparkles className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
               <span className="hidden lg:inline">{locale === 'te' ? 'AI అడగండి' : 'Ask AI'}</span>
             </button>
 
@@ -177,10 +177,10 @@ export default function Header({
               onClick={toggleLanguage}
               disabled={langLoading}
               className={clsx(
-                'flex items-center justify-center gap-1 h-9 px-3 rounded-full border text-xs font-bold cursor-pointer transition-all duration-200',
+                'flex items-center justify-center gap-1 h-9 px-3 rounded-lg border text-xs font-semibold cursor-pointer transition-colors',
                 locale === 'te'
-                  ? 'bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white border-violet-400/60 shadow-glow'
-                  : 'bg-[#252C4B] text-slate-200 border-white/10 hover:border-violet-400/50 hover:text-white',
+                  ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300',
                 langLoading && 'opacity-60 cursor-wait'
               )}
               aria-label={locale === 'en' ? 'Switch to Telugu' : 'తెలుగు నుండి English కి మారండి'}
@@ -190,14 +190,14 @@ export default function Header({
               <span aria-hidden="true">{locale === 'en' ? 'తె' : 'EN'}</span>
             </button>
 
-            {/* Emergency Lightning Pill */}
+            {/* Emergency Pill */}
             <Link
               href="/directory?emergency=true"
-              className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-[#252C4B] text-fuchsia-300 border border-fuchsia-500/35 text-xs font-semibold hover:bg-fuchsia-500/20 hover:text-white transition-all shadow-[0_0_16px_rgba(232,121,249,0.18)]"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-xs font-semibold hover:bg-orange-100 transition-colors"
               aria-label="Emergency help — find available tradespeople now"
               title={t('nav.emergency')}
             >
-              <Zap className="w-3.5 h-3.5 fill-fuchsia-400 text-fuchsia-400" aria-hidden="true" />
+              <Zap className="w-3.5 h-3.5 fill-orange-500 text-orange-500" aria-hidden="true" />
               <span className="hidden xl:inline">{t('nav.emergency')}</span>
             </Link>
 
@@ -206,7 +206,7 @@ export default function Header({
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#252C4B] text-amber-300 border border-amber-400/35 hover:bg-amber-400/20 transition-colors"
+                    className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
                     title={t('nav.admin')}
                     aria-label={t('nav.admin')}
                   >
@@ -214,18 +214,15 @@ export default function Header({
                   </Link>
                 )}
 
-                {/* Glowing Ring Avatar Link to Profile */}
                 <Link
                   href="/profile"
-                  className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#252C4B] border border-white/10 hover:border-violet-400/50 transition-all"
+                  className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 hover:bg-slate-100 transition-colors"
                   title={userDisplayName || t('nav.profile')}
                 >
-                  <span className="w-7 h-7 rounded-full p-[2px] ring-gradient-violet inline-flex items-center justify-center">
-                    <span className="w-full h-full rounded-full bg-[#212742] flex items-center justify-center text-xs font-bold text-white">
-                      {avatarInitial}
-                    </span>
+                  <span className="w-6 h-6 rounded-full bg-[#1E3A8A] text-white inline-flex items-center justify-center text-xs font-bold">
+                    {avatarInitial}
                   </span>
-                  <span className="hidden sm:block text-xs font-semibold text-slate-200 max-w-[96px] truncate">
+                  <span className="hidden sm:block text-xs font-semibold text-slate-800 max-w-[96px] truncate">
                     {userDisplayName || t('nav.profile')}
                   </span>
                 </Link>
@@ -234,7 +231,7 @@ export default function Header({
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#252C4B] border border-white/10 text-slate-300 hover:border-red-400/50 hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 hover:border-red-300 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-50"
                   title={t('nav.logout')}
                   aria-label={t('nav.logout')}
                 >
@@ -244,7 +241,7 @@ export default function Header({
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 text-sm font-semibold rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#6D28D9] text-white hover:from-[#9F7AEA] hover:to-[#7C3AED] shadow-glow transition-all"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 text-sm font-semibold rounded-lg bg-[#1D4ED8] text-white hover:bg-[#1E40AF] shadow-xs transition-colors"
               >
                 <LogIn className="w-4 h-4" aria-hidden="true" />
                 {t('nav.login')}
@@ -255,7 +252,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="md:hidden p-2 rounded-full bg-[#252C4B] border border-white/10 text-slate-300 hover:text-white transition-colors"
+              className="md:hidden p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition-colors"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
@@ -272,11 +269,11 @@ export default function Header({
         role="navigation"
         aria-label="Mobile navigation"
         className={clsx(
-          'md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-white/[0.1]',
+          'md:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-slate-200',
           mobileOpen ? 'max-h-[34rem] opacity-100' : 'max-h-0 opacity-0'
         )}
       >
-        <div className="px-4 py-3 space-y-1 bg-[#1C223B] safe-bottom">
+        <div className="px-4 py-3 space-y-1 bg-white safe-bottom">
           {navItems.map(({ key, labelFallback, href, icon: Icon, exact }) => {
             const active = exact
               ? pathname === href
@@ -287,14 +284,14 @@ export default function Header({
                 href={href}
                 onClick={() => setMobileOpen(false)}
                 className={clsx(
-                  'flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                  'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors',
                   active
-                    ? 'bg-violet-500/20 text-white border border-violet-400/40'
-                    : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
+                    ? 'bg-blue-50 text-[#1E3A8A] font-semibold border border-blue-200'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                 )}
                 aria-current={active ? 'page' : undefined}
               >
-                <Icon className="w-5 h-5 text-violet-400" aria-hidden="true" />
+                <Icon className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
                 {t(`nav.${key}`, labelFallback)}
               </Link>
             )
@@ -303,30 +300,30 @@ export default function Header({
           <Link
             href="/directory?emergency=true"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-fuchsia-300 hover:bg-fuchsia-500/10"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-orange-700 hover:bg-orange-50"
           >
-            <Zap className="w-5 h-5" aria-hidden="true" />
+            <Zap className="w-4 h-4" aria-hidden="true" />
             {t('nav.emergency')}
           </Link>
 
-          <div className="pt-2 mt-2 border-t border-white/[0.13] space-y-1">
+          <div className="pt-2 mt-2 border-t border-slate-200 space-y-1">
             {isAuthenticated ? (
               <>
                 <Link
                   href="/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/[0.05]"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
-                  <User className="w-5 h-5 text-violet-400" aria-hidden="true" />
+                  <User className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
                   {userDisplayName || t('nav.profile')}
                 </Link>
                 {isAdmin && (
                   <Link
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-amber-300 hover:bg-amber-400/10"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-amber-700 hover:bg-amber-50"
                   >
-                    <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+                    <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                     {t('nav.admin')}
                   </Link>
                 )}
@@ -337,9 +334,9 @@ export default function Header({
                     void handleLogout()
                   }}
                   disabled={isLoggingOut}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-red-300 hover:bg-red-500/10"
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50"
                 >
-                  <LogOut className="w-5 h-5" aria-hidden="true" />
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
                   {t('nav.logout')}
                 </button>
               </>
@@ -347,9 +344,9 @@ export default function Header({
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-violet-300 hover:bg-violet-500/15"
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#1D4ED8] hover:bg-blue-50"
               >
-                <LogIn className="w-5 h-5" aria-hidden="true" />
+                <LogIn className="w-4 h-4" aria-hidden="true" />
                 {t('nav.login')}
               </Link>
             )}
